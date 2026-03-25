@@ -1,65 +1,156 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
+import { createSupabaseBrowserClient } from "@/lib/client";
+import { useSearchParams } from "next/navigation";
+import { LoginComponent } from "@/components/form/login";
 
-export default function Home() {
+const slides = [
+  {
+    image: "https://assets.dub.co/cms/framer-thumbnail.png", // reemplaza con tus imágenes
+    entity: "SUNAT",
+    title: "Técnico en Fiscalización Tributaria",
+    description:
+      "Gestiona procesos de control y fiscalización en la principal entidad recaudadora del Perú.",
+  },
+  {
+    image:
+      "https://elperuano.pe/fotografia/thumbnail/2022/03/27/000154176M.jpg",
+    entity: "MINSA",
+    title: "Especialista en Salud Pública",
+    description:
+      "Contribuye a las políticas de salud y bienestar de millones de peruanos.",
+  },
+  {
+    image: "https://ipe.org.pe/wp-content/uploads/2006/07/trabajo-publico.jpg",
+    entity: "MINEDU",
+    title: "Coordinador de Innovación Educativa",
+    description:
+      "Impulsa la transformación digital en instituciones educativas de todo el país.",
+  },
+];
+
+export default function LoginPage() {
+  const supabase = createSupabaseBrowserClient();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
+
+  const handleSignIn = async () => {
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${location.origin}/auth/callback?redirectTo=${redirectTo}`,
+        queryParams: {
+          access_type: "offline", // para obtener refresh_token
+          prompt: "consent", // fuerza la pantalla de consentimiento
+        },
+      },
+    });
+  };
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrent((prev) => (prev + 1) % slides.length);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+      {/* Left panel */}
+      <LoginComponent />
+      {/* Right panel - white background with image carousel */}
+      <div className="hidden lg:flex flex-col bg-muted border-l border-border p-10 relative overflow-hidden">
+        <div className="flex flex-col justify-between h-full">
+          {/* Badge top */}
+          <div className="flex justify-end">
+            <div className="inline-flex items-center gap-2 bg-muted rounded-full px-4 py-1.5 text-sm font-medium text-muted-foreground">
+              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              +2,400 convocatorias activas
+            </div>
+          </div>
+
+          {/* Image slider */}
+          <div className="relative flex-1 flex items-center justify-center my-8">
+            <div className="relative w-full max-w-md">
+              {slides.map((slide, i) => (
+                <div
+                  key={i}
+                  className={`transition-all duration-700 ${
+                    i === current
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-4 absolute inset-0"
+                  }`}
+                >
+                  {/* Image */}
+                  <div className="w-full aspect-[4/3] rounded-2xl bg-muted border border-border overflow-hidden shadow-sm">
+                    <img
+                      src={slide.image}
+                      alt={slide.entity}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  {/* Card over image bottom */}
+                  <div className="mt-4 space-y-1">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+                      {slide.entity}
+                    </p>
+                    <h3 className="text-lg font-bold text-foreground leading-snug">
+                      {slide.title}
+                    </h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {slide.description}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Dots + entities bottom */}
+          <div className="space-y-6">
+            {/* Dots */}
+            <div className="flex justify-center gap-2">
+              {slides.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => setCurrent(i)}
+                  className={`rounded-full transition-all duration-300 ${
+                    i === current
+                      ? "w-6 h-2 bg-foreground"
+                      : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* Entity logos */}
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground uppercase tracking-widest font-medium text-center">
+                Entidades con convocatorias activas
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                {[
+                  "https://assets.dub.co/companies/framer.svg",
+                  "https://assets.dub.co/companies/granola.svg",
+                  "https://assets.dub.co/companies/buffer.svg",
+                  "https://assets.dub.co/companies/copper.svg",
+                  "https://assets.dub.co/companies/perplexity.svg",
+                  "https://assets.dub.co/companies/flow.svg",
+                ].map((entity) => (
+                  <div
+                    key={entity}
+                    className=" text-center text-xs font-semibold text-muted-foreground"
+                  >
+                    <img src={entity} alt="" />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,0 +1,59 @@
+crear una funcion:
+DROP FUNCTION IF EXISTS get_jobs();
+
+CREATE OR REPLACE FUNCTION get_jobs()
+RETURNS TABLE (
+  id uuid,
+  titulo text,
+  entidad text,
+  remuneracion text,
+  logo text,
+  fecha_limite date,
+  detalle_id uuid
+)
+LANGUAGE sql
+AS $$
+  SELECT 
+    t.id, 
+    t.titulo, 
+    t.entidad, 
+    td.remuneracion, 
+    td.logo, 
+    td.fecha_limite,
+    td.id AS detalle_id 
+  FROM trabajos_efrael AS t 
+  INNER JOIN detalles_trabajos AS td ON t.id = td.trabajo_id 
+  WHERE td.fecha_limite >= (NOW() AT TIME ZONE 'America/Lima')::date
+  ORDER BY td.fecha_limite ASC;
+$$;
+
+---- by id:
+
+CREATE OR REPLACE FUNCTION get_job_by_id(job_id uuid)
+RETURNS TABLE (
+  id uuid,
+  titulo text,
+  entidad text,
+  remuneracion text,
+  logo text,
+  fecha_limite date,
+  detalle_id uuid,
+  requisitos jsonb
+)
+LANGUAGE sql
+AS $$
+  SELECT 
+    t.id, 
+    t.titulo, 
+    t.entidad, 
+    td.remuneracion, 
+    td.logo, 
+    td.fecha_limite,
+    td.id AS detalle_id,
+    td.requisitos
+  FROM trabajos_efrael AS t 
+  INNER JOIN detalles_trabajos AS td ON t.id = td.trabajo_id 
+  WHERE td.id = job_id
+    AND td.fecha_limite >= (NOW() AT TIME ZONE 'America/Lima')::date
+  LIMIT 1;
+$$;

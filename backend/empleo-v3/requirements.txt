@@ -1,9 +1,0 @@
-fastapi
-uvicorn
-httpx
-beautifulsoup4
-lxml
-psycopg2-binary
-openai
-python-dotenv
-psycopg2

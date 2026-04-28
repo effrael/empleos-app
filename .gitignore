@@ -43,3 +43,8 @@
 /frontend/next-env.d.ts
 /frontend/test.html
 /frontend/types/bot_redcuore
+/next-env.d.ts
+node_modules
+test.html
+types
+.next

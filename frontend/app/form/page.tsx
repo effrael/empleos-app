@@ -9,7 +9,7 @@ export default async function Page() {
       supabase
         .from("carreras")
         .select("id, label")
-        .order("id", { ascending: true }),
+        .order("label", { ascending: true }),
       supabase
         .from("niveles_estudios")
         .select("id, label")
@@ -39,7 +39,7 @@ export default async function Page() {
     <FormClient
       carreras={carreras}
       niveles={niveles}
-      departamentos={departamentos} 
+      departamentos={departamentos}
     />
   );
 }

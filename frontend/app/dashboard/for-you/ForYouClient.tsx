@@ -8,6 +8,47 @@ import { BriefcaseIcon } from "lucide-react";
 import { toast } from "sonner";
 import type { Database } from "@/types/database";
 
+type Filtro = "todos" | "hoy" | "semana" | "mes";
+
+const FILTROS: { key: Filtro; label: string }[] = [
+  { key: "todos", label: "Todos" },
+  { key: "hoy", label: "Vence hoy" },
+  { key: "semana", label: "Esta semana" },
+  { key: "mes", label: "Este mes" },
+];
+
+function toDateLima(fechaStr: string) {
+  return new Date(fechaStr.slice(0, 10) + "T12:00:00");
+}
+
+function hoyLima() {
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" }));
+  now.setHours(0, 0, 0, 0);
+  return now;
+}
+
+function filtrarJobs(jobs: Job[], filtro: Filtro): Job[] {
+  if (filtro === "todos") return jobs;
+  const hoy = hoyLima();
+  return jobs.filter((j) => {
+    if (!j.fecha_limite) return false;
+    const fecha = toDateLima(j.fecha_limite);
+    fecha.setHours(0, 0, 0, 0);
+    if (filtro === "hoy") {
+      return fecha.getTime() === hoy.getTime();
+    }
+    if (filtro === "semana") {
+      const fin = new Date(hoy);
+      fin.setDate(hoy.getDate() + 6);
+      return fecha >= hoy && fecha <= fin;
+    }
+    if (filtro === "mes") {
+      return fecha.getMonth() === hoy.getMonth() && fecha.getFullYear() === hoy.getFullYear();
+    }
+    return true;
+  });
+}
+
 type OnboardingData =
   | Database["public"]["Tables"]["user_onboarding"]["Row"]
   | null;
@@ -16,6 +57,8 @@ type Job = {
   id: string;
   titulo: string;
   entidad: string;
+  ubicacion: string;
+  sueldo: string;
   remuneracion: string;
   logo: string;
   fecha_limite: string;
@@ -29,91 +72,180 @@ interface Props {
 
 export function ForYouClient({ initialJobs, onboardingData }: Props) {
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
+  const [filtro, setFiltro] = useState<Filtro>("todos");
   const [isSearching, setIsSearching] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const hasRun = useRef(false);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const channelRef = useRef<any>(null);
 
   useEffect(() => {
-    // Solo se dispara una vez al montar
     if (hasRun.current) return;
     hasRun.current = true;
     runPersonalizedSearch();
+
+    return () => {
+      const supabase = createSupabaseBrowserClient();
+      if (channelRef.current) supabase.removeChannel(channelRef.current as any);
+    };
   }, []);
 
+  const mergeJobs = (incoming: Job[]) => {
+    setJobs((prev) => {
+      const ids = new Set(prev.map((j) => j.id));
+      const nuevos = incoming.filter((j) => !ids.has(j.id));
+      return nuevos.length ? [...prev, ...nuevos] : prev;
+    });
+  };
+
+  const fetchAllJobs = async (supabase: ReturnType<typeof createSupabaseBrowserClient>) => {
+    const { data: trabajos } = await supabase
+      .from("trabajos_efrael")
+      .select("id, titulo, entidad, ubicacion, sueldo")
+      .eq("estado", true);
+
+    if (!trabajos?.length) return;
+
+    const { data: detalles } = await supabase
+      .from("detalles_trabajos")
+      .select("id, trabajo_id, remuneracion, logo, fecha_limite")
+      .in("trabajo_id", trabajos.map((t) => t.id));
+
+    if (!detalles?.length) return;
+
+    const mapped: Job[] = detalles.map((det) => {
+      const t = trabajos.find((t) => t.id === det.trabajo_id)!;
+      return {
+        id: t.id,
+        titulo: t.titulo,
+        entidad: t.entidad,
+        ubicacion: t.ubicacion,
+        sueldo: t.sueldo,
+        remuneracion: det.remuneracion,
+        logo: det.logo,
+        fecha_limite: det.fecha_limite,
+        detalle_id: det.id,
+      };
+    });
+
+    mergeJobs(mapped);
+  };
+
   const runPersonalizedSearch = async () => {
-    setIsSearching(true);
-    setProgress(0);
+    const hasExisting = initialJobs.length > 0;
+    if (!hasExisting) setIsSearching(true);
 
-    // Progreso simulado: sube rápido al inicio, luego se frena
-    intervalRef.current = setInterval(() => {
-      setProgress((p) => {
-        if (p >= 88) return p;
-        const increment = p < 40 ? 4 : p < 70 ? 2 : 0.8;
-        return Math.min(p + increment, 88);
-      });
-    }, 250);
+    const supabase = createSupabaseBrowserClient();
+    const { data: { session } } = await supabase.auth.getSession();
 
-    let webhookSuccess = false;
+    // 1. Suscribirse ANTES de disparar el webhook para no perder inserts
+    const channel = supabase
+      .channel(`for-you-${Date.now()}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "detalles_trabajos" },
+        async (payload) => {
+          const { data } = await supabase
+            .from("trabajos_efrael")
+            .select("id, titulo, entidad, ubicacion, sueldo, detalles_trabajos(id, remuneracion, logo, fecha_limite)")
+            .eq("id", payload.new.trabajo_id)
+            .eq("estado", true)
+            .single();
+
+          if (!data || !data.detalles_trabajos?.length) return;
+
+          const det = (data.detalles_trabajos as { id: string; remuneracion: string; logo: string; fecha_limite: string }[])[0];
+
+          mergeJobs([{
+            id: data.id,
+            titulo: data.titulo,
+            entidad: data.entidad,
+            ubicacion: data.ubicacion,
+            sueldo: data.sueldo,
+            remuneracion: det.remuneracion,
+            logo: det.logo,
+            fecha_limite: det.fecha_limite,
+            detalle_id: det.id,
+          }]);
+        }
+      )
+      .subscribe();
+
+    channelRef.current = channel as any;
+
+    // 2. Disparar el webhook (bloquea hasta que el backend termina)
     try {
-      const supabase = createSupabaseBrowserClient();
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-
-      const url = process.env.NEXT_PUBLIC_PERSONALIZED_EMPLOYMENT!;
-      const res = await fetch(url, {
+      const res = await fetch(process.env.NEXT_PUBLIC_PERSONALIZED_EMPLOYMENT!, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${session?.access_token}`,
-        },
+        headers: { Authorization: `Bearer ${session?.access_token}` },
       });
       const result = await res.json();
-      console.log("result", result);
-      if (result?.status === true) {
-        webhookSuccess = true;
-      } else if (result?.message) {
+      if (result?.message && result?.status !== true) {
         toast.error(result.message);
       }
     } catch {
-      // Si el fetch falla igual actualizamos los empleos con lo que hay
+      // Si el fetch falla, los empleos que llegaron por realtime se mantienen
     }
 
-    // Detiene el intervalo y lleva el progreso a 100%
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    setProgress(100);
+    // 3. Fetch final para compensar eventos perdidos si el canal estuvo CLOSED
+    await fetchAllJobs(supabase);
 
-    // Solo re-fetcha si el webhook confirmó con true
-    if (webhookSuccess) {
-      const supabase = createSupabaseBrowserClient();
-      const { data } = await supabase.rpc("get_jobs");
-      if (data && data.length > 0) setJobs(data);
-    }
-
-    // Breve pausa en 100% para que el usuario lo vea
-    await new Promise((r) => setTimeout(r, 700));
-    setIsSearching(false);
+    // 4. Limpiar canal y cerrar loader
+    await supabase.removeChannel(channel);
+    if (!hasExisting) setIsSearching(false);
   };
 
-  const isEmpty = !jobs || jobs.length === 0;
+  const jobsFiltrados = filtrarJobs(jobs, filtro);
+  const isEmpty = jobs.length === 0;
+  const sinResultados = !isEmpty && jobsFiltrados.length === 0;
 
   return (
     <div className="flex flex-col gap-3">
-      {isSearching && <PersonalizedLoader progress={progress} />}
+      {isSearching && <PersonalizedLoader jobsFound={jobs.length} />}
 
-      {isEmpty ? (
+      {/* Chips de filtro */}
+      {!isEmpty && (
+        <div className="flex gap-2 px-4 lg:px-6 flex-wrap">
+          {FILTROS.map(({ key, label }) => {
+            const count = key === "todos" ? jobs.length : filtrarJobs(jobs, key).length;
+            const active = filtro === key;
+            return (
+              <button
+                key={key}
+                onClick={() => setFiltro(key)}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-white text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
+                }`}
+              >
+                {label}
+                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-white/20" : "bg-muted"}`}>
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {isEmpty && !isSearching ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-20 text-muted-foreground px-4">
           <BriefcaseIcon className="w-10 h-10 opacity-40" />
-          <p className="text-sm font-medium">
-            No hay convocatorias disponibles
-          </p>
+          <p className="text-sm font-medium">No hay convocatorias disponibles</p>
           <p className="text-xs text-center max-w-xs">
-            No se encontraron empleos por el momento. Vuelve a intentarlo más
-            tarde.
+            No se encontraron empleos por el momento. Vuelve a intentarlo más tarde.
+          </p>
+        </div>
+      ) : sinResultados ? (
+        <div className="flex h-full flex-col items-center justify-center gap-3 py-20 text-muted-foreground px-4">
+          <BriefcaseIcon className="w-10 h-10 opacity-40" />
+          <p className="text-sm font-medium">Sin resultados para este filtro</p>
+          <p className="text-xs text-center max-w-xs">
+            No hay convocatorias que venzan en este período.
           </p>
         </div>
       ) : (
-        <SectionCards jobs={jobs} />
+        <SectionCards jobs={jobsFiltrados} />
       )}
     </div>
   );

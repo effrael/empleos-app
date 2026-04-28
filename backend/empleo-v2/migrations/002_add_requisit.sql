@@ -1,0 +1,1 @@
+ALTER TABLE trabajos_efrael ADD COLUMN requisito TEXT DEFAULT '';

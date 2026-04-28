@@ -42,16 +42,18 @@ export function SectionCards({ jobs }: { jobs: Job[] }) {
                 {job.titulo}
               </p>
               <div className="flex flex-col items-start gap-2 mt-1">
-                <span className="flex items-center gap-1 text-xs font-medium text-green-600">
-                  <DollarSignIcon className="w-3 h-3" />
-                  {job.remuneracion}
-                </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <CalendarIcon className="w-3 h-3" />
-                  {new Date(job.fecha_limite + "T00:00:00").toLocaleDateString(
-                    "es-PE",
-                  )}
-                </span>
+                {job.remuneracion && (
+                  <span className="flex items-center gap-1 text-xs font-medium text-green-600">
+                    <DollarSignIcon className="w-3 h-3" />
+                    {job.remuneracion}
+                  </span>
+                )}
+                {job.fecha_limite && (
+                  <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <CalendarIcon className="w-3 h-3" />
+                    {new Date(job.fecha_limite.slice(0, 10) + "T12:00:00").toLocaleDateString("es-PE")}
+                  </span>
+                )}
               </div>
             </div>
 

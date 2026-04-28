@@ -1,8 +1,8 @@
 import logging
 from datetime import datetime
-
 from app.services.user_service import validar_token, construir_perfil
 from app.scraper.listing import fetch_all_jobs_for_location
+from app.scraper.detail import fetch_job_detail
 from app.ai.evaluator import evaluar_postulacion
 from app.db import database as db
 
@@ -43,7 +43,7 @@ def procesar_empleo_personalizado(authorization: str) -> dict:
         except Exception as e:
             logger.error(f"Error en ubicación {code}: {e}")
 
-    # 4. Evaluar con IA los trabajos pendientes de revisión
+    # 4. Evaluar con IA los trabajos pendientes
     pending = db.get_pending_ai_review()
     total_califica = 0
     total_no_califica = 0
@@ -52,26 +52,44 @@ def procesar_empleo_personalizado(authorization: str) -> dict:
         try:
             requisito = trabajo.get("requisito", "")
             if not requisito:
-                # Sin requisito, marcar como revisado pero no califica
-                db.update_ai_review(str(trabajo["id"]), False, "Sin requisito disponible")
+                db.update_ai_review(str(trabajo["id"]), False)
                 total_no_califica += 1
                 continue
 
             evaluacion = evaluar_postulacion(requisito, perfil)
             califica = evaluacion["califica"]
-            motivo = evaluacion["motivo"]
 
-            db.update_ai_review(str(trabajo["id"]), califica, motivo)
+            db.update_ai_review(str(trabajo["id"]), califica)
 
             if califica:
                 total_califica += 1
             else:
                 total_no_califica += 1
 
-            logger.info(f"{'✅' if califica else '❌'} {trabajo['titulo']}: {motivo}")
+            logger.info(f"{'✅' if califica else '❌'} {trabajo['titulo']}: {evaluacion['motivo']}")
 
         except Exception as e:
             logger.error(f"Error evaluando {trabajo['titulo']}: {e}")
+
+    # 5. Scrapear detalles de los que califican
+    pending_details = db.get_pending_job_details()
+    total_details = 0
+
+    for trabajo in pending_details:
+        try:
+            detalle = fetch_job_detail(trabajo["url"])
+            db.insert_job_detail(
+                trabajo_id=str(trabajo["id"]),
+                requisitos=detalle["detalles"],
+                remuneracion=detalle["sueldo"],
+                fecha_limite=None,
+                plazos=detalle["plazos"],
+                logo=detalle["logo_entidad"],
+            )
+            total_details += 1
+            logger.info(f"📄 Detalle guardado: {trabajo['titulo']}")
+        except Exception as e:
+            logger.error(f"Error detalle {trabajo['url']}: {e}")
 
     elapsed = (datetime.utcnow() - started_at).total_seconds()
 
@@ -86,6 +104,7 @@ def procesar_empleo_personalizado(authorization: str) -> dict:
             "evaluados_ia": total_califica + total_no_califica,
             "califica": total_califica,
             "no_califica": total_no_califica,
+            "detalles_procesados": total_details,
             "duracion_segundos": round(elapsed, 2),
         },
     }

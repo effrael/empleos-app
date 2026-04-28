@@ -2,14 +2,11 @@ import json
 import logging
 from typing import Optional
 from contextlib import contextmanager
-
 import psycopg2
 import psycopg2.extras
-
 from app.config import settings
 
 logger = logging.getLogger(__name__)
-
 _conn = None
 
 
@@ -47,31 +44,13 @@ def insert_jobs_batch(jobs: list) -> int:
     conn = get_conn()
     with conn.cursor() as cur:
         for j in valid:
-            # Formatear fecha dd/mm/yyyy → yyyy-mm-dd
-            fecha_db = None
-            if j.get("fecha_cierre"):
-                try:
-                    parts = j["fecha_cierre"].split("/")
-                    if len(parts) == 3:
-                        fecha_db = f"{parts[2]}-{parts[1]}-{parts[0]}"
-                except Exception:
-                    fecha_db = None
-
             cur.execute(
                 """
-                INSERT INTO trabajos_efrael
-                  (titulo, url, entidad, sueldo, requisito, fecha_limite, revisado_ai, estado)
-                VALUES (%s, %s, %s, %s, %s, %s, false, false)
+                INSERT INTO trabajos_efrael (titulo, url, entidad, requisito, revisado_ai, estado)
+                VALUES (%s, %s, %s, %s, false, false)
                 ON CONFLICT (url) DO NOTHING;
                 """,
-                (
-                    j["titulo"],
-                    j["url"],
-                    j.get("entidad", ""),
-                    j.get("sueldo", ""),
-                    j.get("requisito", ""),
-                    fecha_db,
-                )
+                (j["titulo"], j["url"], j.get("entidad", ""), j.get("requisito", ""))
             )
     return len(valid)
 
@@ -90,7 +69,7 @@ def get_pending_ai_review() -> list:
         return cur.fetchall()
 
 
-def update_ai_review(trabajo_id: str, califica: bool, motivo: str) -> None:
+def update_ai_review(trabajo_id: str, califica: bool) -> None:
     """Marca el trabajo como revisado por IA y actualiza estado."""
     conn = get_conn()
     with conn.cursor() as cur:
@@ -98,11 +77,10 @@ def update_ai_review(trabajo_id: str, califica: bool, motivo: str) -> None:
             """
             UPDATE trabajos_efrael
             SET revisado_ai = true,
-                califica = %s,
                 estado = %s
             WHERE id = %s;
             """,
-            (califica, califica, trabajo_id)
+            (califica, trabajo_id)
         )
 
 
@@ -137,3 +115,19 @@ def insert_job_detail(
                 logo or "",
             )
         )
+def get_pending_job_details() -> list:
+    """Trabajos que califican pero aún no tienen detalle."""
+    conn = get_conn()
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            """
+            SELECT t.id, t.url, t.titulo
+            FROM trabajos_efrael t
+            WHERE t.estado = true
+              AND t.revisado_ai = true
+              AND NOT EXISTS (
+                SELECT 1 FROM detalles_trabajos d WHERE d.trabajo_id = t.id
+              );
+            """
+        )
+        return cur.fetchall()

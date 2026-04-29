@@ -1,5 +1,9 @@
 # Empleo Personalizado — Backend Python
 
+# Inicio del proyecto
+
+py -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+
 ## Qué es esto
 
 Backend que scrapea convocatorias de trabajo del sitio [convocatoriasdetrabajo.com](https://www.convocatoriasdetrabajo.com), evalúa con IA (GPT-4o-mini) si el usuario califica según su perfil, y guarda los resultados en Supabase (Postgres). Reemplaza un workflow de n8n de 44 nodos que era inestable.

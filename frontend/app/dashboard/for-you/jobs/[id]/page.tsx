@@ -200,7 +200,14 @@ export default async function JobPage({ params }: Props) {
   } = await supabase.auth.getUser();
 
   if (error || !job) {
-    redirect("/jobs");
+    return (
+      <div className="p-8 font-mono text-sm">
+        <h1 className="text-xl font-bold mb-4 text-red-600">Debug — Job no encontrado</h1>
+        <p><strong>ID buscado:</strong> {id}</p>
+        <p><strong>Error:</strong> {error ? JSON.stringify(error) : "ninguno"}</p>
+        <p><strong>Data:</strong> {JSON.stringify(data)}</p>
+      </div>
+    );
   }
 
   const handleBack = () => {

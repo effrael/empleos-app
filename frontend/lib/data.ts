@@ -13,6 +13,8 @@ export const getJobs = async () => {
     return data ?? [];
 };
 export const dataJob = async (id: string) => {
-    const { data, error } = await supabase.rpc('get_job_by_id', { job_id: id });
+    const { createSupabaseServerClient } = await import("./server");
+    const supabaseServer = await createSupabaseServerClient();
+    const { data, error } = await supabaseServer.rpc('get_job_by_id', { job_id: id });
     return { data, error };
 }

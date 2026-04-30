@@ -26,6 +26,7 @@ import {
   LogOutIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export function NavUser({ user }: User) {
   const { isMobile } = useSidebar();
@@ -88,14 +89,16 @@ export function NavUser({ user }: User) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem>
-                <CircleUserRoundIcon />
-                Cuenta
+              <DropdownMenuItem asChild className="cursor-pointer">
+                <Link href="/dashboard/cuenta">
+                  <CircleUserRoundIcon />
+                  Cuenta
+                </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem>
+              {/**        <DropdownMenuItem>
                 <CreditCardIcon />
                 Pagos
-              </DropdownMenuItem>
+              </DropdownMenuItem> */}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">

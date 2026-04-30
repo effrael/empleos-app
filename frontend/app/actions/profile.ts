@@ -1,0 +1,46 @@
+"use server";
+
+import { createSupabaseServerClient } from "@/lib/server";
+import { revalidatePath } from "next/cache";
+
+interface ExpField {
+  puesto: string;
+  anios: string;
+  descripcion: string;
+}
+
+interface ProfileData {
+  carrera: string;
+  nivelEstudios: string;
+  expPublica: ExpField;
+  expPrivada: ExpField;
+  resumen: string;
+  ubicacion: string[];
+}
+
+export async function updateProfile(data: ProfileData) {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) throw new Error("No autenticado");
+
+  const { error } = await supabase.from("user_onboarding").upsert(
+    {
+      user_id: user.id,
+      carrera: data.carrera,
+      nivel_estudios: data.nivelEstudios,
+      exp_publica: data.expPublica,
+      exp_privada: data.expPrivada,
+      resumen: data.resumen,
+      ubicacion: data.ubicacion,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/dashboard/cuenta");
+}

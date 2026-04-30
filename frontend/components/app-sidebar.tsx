@@ -13,17 +13,18 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 import {
   LayoutDashboardIcon,
   ListIcon,
-  ChartBarIcon,
   Settings2Icon,
   CircleHelpIcon,
   CommandIcon,
   CheckIcon,
   LockIcon,
+  Bookmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { User } from "@supabase/supabase-js";
@@ -54,7 +55,7 @@ function OnboardingProgress() {
                 isActive && "border-primary text-primary bg-primary/10",
                 !isDone &&
                   !isActive &&
-                  "border-muted-foreground/30 text-muted-foreground"
+                  "border-muted-foreground/30 text-muted-foreground",
               )}
             >
               {isDone ? <CheckIcon className="w-3 h-3" /> : i + 1}
@@ -64,7 +65,7 @@ function OnboardingProgress() {
                 "text-xs",
                 isActive && "font-semibold text-foreground",
                 isDone && "text-muted-foreground line-through",
-                !isDone && !isActive && "text-muted-foreground"
+                !isDone && !isActive && "text-muted-foreground",
               )}
             >
               {step.label}
@@ -83,27 +84,27 @@ const data = {
       icon: <LayoutDashboardIcon />,
     },
     {
-      title: "Todas las convocatorias",
-      url: "/dashboard/all-employes",
-      icon: <ListIcon />,
-    },
-    {
       title: "Guardados",
       url: "/dashboard/favs",
-      icon: <ChartBarIcon />,
+      icon: <Bookmark />,
+    },
+    {
+      title: "Todas las convocatorias",
+      url: "https://trabajape.com/",
+      icon: <ListIcon />,
     },
   ],
   navSecondary: [
-    {
-      title: "Ajustes",
-      url: "#",
-      icon: <Settings2Icon />,
-    },
     {
       title: "Ayuda",
       url: "#",
       icon: <CircleHelpIcon />,
     },
+    /** {
+   title: "Ajustes",
+      url: "#",
+      icon: <Settings2Icon />,
+    }, */
   ],
 };
 
@@ -113,7 +114,7 @@ export function AppSidebar({
   ...props
 }: React.ComponentProps<typeof Sidebar> & { user: User; locked?: boolean }) {
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
+    <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -121,9 +122,13 @@ export function AppSidebar({
               asChild
               className="data-[slot=sidebar-menu-button]:p-1.5!"
             >
-              <a href="#">
-                <CommandIcon className="size-5!" />
-                <span className="text-base font-semibold">Acme Inc.</span>
+              <a href="/">
+                <img src="https://trabajape.com/favicon.ico" alt="" />
+                <img
+                  src="https://trabajape.com/logo.svg"
+                  alt="Logo trabaja pe"
+                  className="w-1/2"
+                />
               </a>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -133,8 +138,10 @@ export function AppSidebar({
       <SidebarContent>
         {locked ? (
           <>
-            <OnboardingProgress />
-            <SidebarSeparator />
+            <div className="group-data-[collapsible=icon]:hidden">
+              <OnboardingProgress />
+            </div>
+            <SidebarSeparator className="group-data-[collapsible=icon]:hidden" />
             {/* Navegación visible pero bloqueada */}
             <div className="relative pointer-events-none select-none">
               <div className="opacity-35">
@@ -159,6 +166,7 @@ export function AppSidebar({
       <SidebarFooter>
         <NavUser user={user} />
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   );
 }

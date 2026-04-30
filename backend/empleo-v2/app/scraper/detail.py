@@ -18,51 +18,82 @@ def _strip_accents(text: str) -> str:
 def _clean_text(text: str) -> str:
     if not text:
         return ""
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = text.replace("&nbsp;", " ").replace("&amp;", "&")
-    return re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+def _extract_links(tag) -> list:
+    links = []
+    for a in tag.find_all("a", href=True):
+        href = a.get("href", "").strip()
+        texto = a.get_text(strip=True)
+        if href and texto and not href.startswith("/cdn-cgi/l/email-protection"):
+            links.append({"texto": texto, "url": href})
+    return links
+
+
+def _extract_content(node, contenido):
+    if node.name == "p":
+        txt = _clean_text(node.get_text())
+        links = _extract_links(node)
+        if not txt:
+            return
+        kv = re.match(r"([^:]+):\s*(.+)", txt)
+        if kv and len(kv.group(1)) < 80:
+            item = {
+                "tipo": "clave_valor",
+                "clave": kv.group(1).strip(),
+                "valor": kv.group(2).strip(),
+            }
+        else:
+            item = {"tipo": "texto", "valor": txt}
+        if links:
+            item["links"] = links
+        contenido.append(item)
+
+    elif node.name == "ul":
+        items = []
+        for li in node.find_all("li", recursive=False):
+            txt = _clean_text(li.get_text())
+            links = _extract_links(li)
+            if txt:
+                li_item = {"texto": txt}
+                if links:
+                    li_item["links"] = links
+                items.append(li_item)
+        if items:
+            contenido.append({"tipo": "lista", "items": items})
+
+    elif node.name == "div":
+        for child in node.children:
+            if hasattr(child, "name") and child.name in ("p", "ul", "div"):
+                _extract_content(child, contenido)
 
 
 def _parse_sections(html_content: str) -> list:
     if not html_content:
         return []
 
-    html_clean = re.sub(
-        r"<(script|style|ins|iframe)[^>]*>[\s\S]*?</\1>",
-        "", html_content, flags=re.IGNORECASE
-    )
-    html_clean = re.sub(r"<!--[\s\S]*?-->", "", html_clean)
+    soup = BeautifulSoup(html_content, "lxml")
 
-    parts = re.split(r"<h2[^>]*>", html_clean, flags=re.IGNORECASE)
+    for tag in soup.find_all(["script", "style", "ins", "iframe"]):
+        tag.decompose()
+
     secciones = []
 
-    for part in parts[1:]:
-        match = re.match(r"([\s\S]*?)</h2>([\s\S]*)", part, re.IGNORECASE)
-        if not match:
-            continue
+    SECCIONES_EXCLUIDAS = {"te sugerimos:", "te sugerimos"}
 
-        titulo = _clean_text(match.group(1))
-        cuerpo = match.group(2)
+    for h2 in soup.find_all("h2"):
+        titulo = h2.get_text(strip=True)
+        if titulo.lower().strip() in SECCIONES_EXCLUIDAS:
+            continue
         contenido = []
 
-        for block in re.finditer(r"<(p|ul)[^>]*>([\s\S]*?)</\1>", cuerpo, re.IGNORECASE):
-            tag = block.group(1).lower()
-            inner = block.group(2)
-
-            if tag == "p":
-                txt = _clean_text(inner)
-                if not txt:
-                    continue
-                kv = re.match(r"([^:]+):\s*(.+)", txt)
-                if kv and len(kv.group(1)) < 80:
-                    contenido.append({"tipo": "clave_valor", "clave": kv.group(1).strip(), "valor": kv.group(2).strip()})
-                else:
-                    contenido.append({"tipo": "texto", "valor": txt})
-            elif tag == "ul":
-                items = [_clean_text(i) for i in re.findall(r"<li[^>]*>([\s\S]*?)</li>", inner, re.IGNORECASE)]
-                items = [i for i in items if i]
-                if items:
-                    contenido.append({"tipo": "lista", "items": items})
+        for sibling in h2.find_next_siblings():
+            if sibling.name == "h2":
+                break
+            if hasattr(sibling, "name") and sibling.name in ("p", "ul", "div"):
+                _extract_content(sibling, contenido)
 
         secciones.append({"seccion": titulo, "contenido": contenido})
 
@@ -87,6 +118,7 @@ def fetch_job_detail(url: str) -> dict:
 
     detalles_node = soup.select_one("div.contenido")
     detalles_html = str(detalles_node) if detalles_node else ""
+    
 
     plazos_node = soup.select_one("div.como-postular p")
     plazos = plazos_node.get_text(strip=True) if plazos_node else ""
@@ -104,7 +136,7 @@ def fetch_job_detail(url: str) -> dict:
                 requisitos_texto += f"{item['valor']}\n"
             elif item["tipo"] == "lista":
                 for it in item["items"]:
-                    requisitos_texto += f"- {it}\n"
+                    requisitos_texto += f"- {it['texto']}\n"
 
     # Extraer sueldo
     sueldo = ""

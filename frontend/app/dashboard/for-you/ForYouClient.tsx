@@ -6,6 +6,7 @@ import { PersonalizedLoader } from "./PersonalizedLoader";
 import { createSupabaseBrowserClient } from "@/lib/client";
 import { BriefcaseIcon } from "lucide-react";
 import { toast } from "sonner";
+import { toggleFavorite } from "@/app/actions/favorites";
 import type { Database } from "@/types/database";
 
 type Filtro = "todos" | "hoy" | "semana" | "mes";
@@ -68,12 +69,14 @@ type Job = {
 interface Props {
   initialJobs: Job[];
   onboardingData: OnboardingData;
+  initialSavedIds: string[];
 }
 
-export function ForYouClient({ initialJobs, onboardingData }: Props) {
+export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: Props) {
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [isSearching, setIsSearching] = useState(false);
+  const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
   const hasRun = useRef(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const channelRef = useRef<any>(null);
@@ -194,6 +197,25 @@ export function ForYouClient({ initialJobs, onboardingData }: Props) {
     if (!hasExisting) setIsSearching(false);
   };
 
+  const handleToggleSave = async (detalle_id: string) => {
+    // Optimistic update
+    setSavedIds((prev) =>
+      prev.includes(detalle_id)
+        ? prev.filter((id) => id !== detalle_id)
+        : [...prev, detalle_id],
+    );
+    try {
+      await toggleFavorite(detalle_id);
+    } catch {
+      // Revert on error
+      setSavedIds((prev) =>
+        prev.includes(detalle_id)
+          ? prev.filter((id) => id !== detalle_id)
+          : [...prev, detalle_id],
+      );
+    }
+  };
+
   const jobsFiltrados = filtrarJobs(jobs, filtro);
   const isEmpty = jobs.length === 0;
   const sinResultados = !isEmpty && jobsFiltrados.length === 0;
@@ -245,7 +267,11 @@ export function ForYouClient({ initialJobs, onboardingData }: Props) {
           </p>
         </div>
       ) : (
-        <SectionCards jobs={jobsFiltrados} />
+        <SectionCards
+          jobs={jobsFiltrados}
+          savedIds={savedIds}
+          onToggleSave={handleToggleSave}
+        />
       )}
     </div>
   );

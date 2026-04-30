@@ -23,7 +23,9 @@ function toDateLima(fechaStr: string) {
 }
 
 function hoyLima() {
-  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Lima" }));
+  const now = new Date(
+    new Date().toLocaleString("en-US", { timeZone: "America/Lima" }),
+  );
   now.setHours(0, 0, 0, 0);
   return now;
 }
@@ -44,7 +46,10 @@ function filtrarJobs(jobs: Job[], filtro: Filtro): Job[] {
       return fecha >= hoy && fecha <= fin;
     }
     if (filtro === "mes") {
-      return fecha.getMonth() === hoy.getMonth() && fecha.getFullYear() === hoy.getFullYear();
+      return (
+        fecha.getMonth() === hoy.getMonth() &&
+        fecha.getFullYear() === hoy.getFullYear()
+      );
     }
     return true;
   });
@@ -72,7 +77,11 @@ interface Props {
   initialSavedIds: string[];
 }
 
-export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: Props) {
+export function ForYouClient({
+  initialJobs,
+  onboardingData,
+  initialSavedIds,
+}: Props) {
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [isSearching, setIsSearching] = useState(false);
@@ -100,10 +109,12 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
     });
   };
 
-  const fetchAllJobs = async (supabase: ReturnType<typeof createSupabaseBrowserClient>) => {
+  const fetchAllJobs = async (
+    supabase: ReturnType<typeof createSupabaseBrowserClient>,
+  ) => {
     const { data: trabajos } = await supabase
       .from("trabajos_efrael")
-      .select("id, titulo, entidad, ubicacion, sueldo")
+      .select("id, titulo, entidad, ubicacion, sueldo, fecha_limite")
       .eq("estado", true);
 
     if (!trabajos?.length) return;
@@ -111,7 +122,10 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
     const { data: detalles } = await supabase
       .from("detalles_trabajos")
       .select("id, trabajo_id, remuneracion, logo, fecha_limite")
-      .in("trabajo_id", trabajos.map((t) => t.id));
+      .in(
+        "trabajo_id",
+        trabajos.map((t) => t.id),
+      );
 
     if (!detalles?.length) return;
 
@@ -125,7 +139,7 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
         sueldo: t.sueldo,
         remuneracion: det.remuneracion,
         logo: det.logo,
-        fecha_limite: det.fecha_limite,
+        fecha_limite: t.fecha_limite,
         detalle_id: det.id,
       };
     });
@@ -138,63 +152,95 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
     if (!hasExisting) setIsSearching(true);
 
     const supabase = createSupabaseBrowserClient();
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
 
-    // 1. Suscribirse ANTES de disparar el webhook para no perder inserts
+    // Apaga el loader una sola vez (evita múltiples llamadas)
+    let loaderApagado = false;
+    const apagarLoader = () => {
+      if (!loaderApagado) {
+        loaderApagado = true;
+        setIsSearching(false);
+      }
+    };
+
+    // Timeout de seguridad: si en 2 minutos no llega nada, apaga el loader
+    const safetyTimer = setTimeout(apagarLoader, 2 * 60 * 1000);
+
+    // 1. Suscribirse ANTES de disparar el backend para no perder inserts
     const channel = supabase
       .channel(`for-you-${Date.now()}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "detalles_trabajos" },
         async (payload) => {
-          const { data } = await supabase
+          console.log("[Realtime] INSERT recibido:", payload.new);
+          const det = payload.new as {
+            id: string;
+            trabajo_id: string;
+            remuneracion: string;
+            logo: string;
+            fecha_limite: string;
+          };
+
+          const { data: trabajo, error } = await supabase
             .from("trabajos_efrael")
-            .select("id, titulo, entidad, ubicacion, sueldo, detalles_trabajos(id, remuneracion, logo, fecha_limite)")
-            .eq("id", payload.new.trabajo_id)
+            .select("id, titulo, entidad, ubicacion, sueldo, fecha_limite")
+            .eq("id", det.trabajo_id)
             .eq("estado", true)
             .single();
 
-          if (!data || !data.detalles_trabajos?.length) return;
+          if (error || !trabajo) {
+            console.warn("[Realtime] Trabajo no encontrado:", det.trabajo_id);
+            return;
+          }
 
-          const det = (data.detalles_trabajos as { id: string; remuneracion: string; logo: string; fecha_limite: string }[])[0];
+          mergeJobs([
+            {
+              id: trabajo.id,
+              titulo: trabajo.titulo,
+              entidad: trabajo.entidad,
+              ubicacion: trabajo.ubicacion,
+              sueldo: trabajo.sueldo,
+              remuneracion: det.remuneracion,
+              logo: det.logo,
+              fecha_limite: trabajo.fecha_limite,
+              detalle_id: det.id,
+            },
+          ]);
 
-          mergeJobs([{
-            id: data.id,
-            titulo: data.titulo,
-            entidad: data.entidad,
-            ubicacion: data.ubicacion,
-            sueldo: data.sueldo,
-            remuneracion: det.remuneracion,
-            logo: det.logo,
-            fecha_limite: det.fecha_limite,
-            detalle_id: det.id,
-          }]);
-        }
+          console.log("[Realtime] Empleo agregado:", trabajo.titulo);
+          clearTimeout(safetyTimer);
+          apagarLoader();
+        },
       )
-      .subscribe();
+      .subscribe((status) => {
+        console.log("[Realtime] Estado del canal:", status);
+      });
 
     channelRef.current = channel as any;
 
-    // 2. Disparar el webhook (bloquea hasta que el backend termina)
+    // 2. Disparar el backend — ahora responde 202 inmediatamente
     try {
-      const res = await fetch(process.env.NEXT_PUBLIC_PERSONALIZED_EMPLOYMENT!, {
+      await fetch(process.env.NEXT_PUBLIC_PERSONALIZED_EMPLOYMENT!, {
         method: "POST",
         headers: { Authorization: `Bearer ${session?.access_token}` },
       });
-      const result = await res.json();
-      if (result?.message && result?.status !== true) {
-        toast.error(result.message);
-      }
     } catch {
       // Si el fetch falla, los empleos que llegaron por realtime se mantienen
     }
 
-    // 3. Fetch final para compensar eventos perdidos si el canal estuvo CLOSED
+    // 3. Fetch para mostrar empleos ya existentes de corridas anteriores
     await fetchAllJobs(supabase);
 
-    // 4. Limpiar canal y cerrar loader
-    await supabase.removeChannel(channel);
-    if (!hasExisting) setIsSearching(false);
+    // Si ya había empleos (corridas previas), apagar loader sin esperar Realtime
+    if (hasExisting) {
+      clearTimeout(safetyTimer);
+      apagarLoader();
+    }
+
+    // El canal queda vivo — useEffect cleanup lo elimina al desmontar el componente
   };
 
   const handleToggleSave = async (detalle_id: string) => {
@@ -228,20 +274,23 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
       {!isEmpty && (
         <div className="flex gap-2 px-4 lg:px-6 flex-wrap">
           {FILTROS.map(({ key, label }) => {
-            const count = key === "todos" ? jobs.length : filtrarJobs(jobs, key).length;
+            const count =
+              key === "todos" ? jobs.length : filtrarJobs(jobs, key).length;
             const active = filtro === key;
             return (
               <button
                 key={key}
                 onClick={() => setFiltro(key)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   active
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-white text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"
                 }`}
               >
                 {label}
-                <span className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-white/20" : "bg-muted"}`}>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? "bg-white/20" : "bg-muted"}`}
+                >
                   {count}
                 </span>
               </button>
@@ -253,9 +302,12 @@ export function ForYouClient({ initialJobs, onboardingData, initialSavedIds }: P
       {isEmpty && !isSearching ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-20 text-muted-foreground px-4">
           <BriefcaseIcon className="w-10 h-10 opacity-40" />
-          <p className="text-sm font-medium">No hay convocatorias disponibles</p>
+          <p className="text-sm font-medium">
+            No hay convocatorias disponibles
+          </p>
           <p className="text-xs text-center max-w-xs">
-            No se encontraron empleos por el momento. Vuelve a intentarlo más tarde.
+            No se encontraron empleos por el momento. Vuelve a intentarlo más
+            tarde.
           </p>
         </div>
       ) : sinResultados ? (

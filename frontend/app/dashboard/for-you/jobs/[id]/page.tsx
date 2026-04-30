@@ -25,14 +25,21 @@ interface Segmento {
   url?: string;
 }
 
+interface Link {
+  texto: string;
+  url: string;
+}
+
 interface ListaItem {
-  segmentos: Segmento[];
+  texto: string;
+  links?: Link[];
 }
 
 interface ContenidoItem {
   tipo: "clave_valor" | "texto" | "lista";
   clave?: string;
-  segmentos?: Segmento[];
+  valor?: string;
+  links?: Link[];
   items?: ListaItem[];
 }
 
@@ -63,37 +70,22 @@ const sectionId: Record<string, string> = {
   "Resultados de la convocatoria": "resultados",
 };
 
-function InlineSegmentos({ segmentos }: { segmentos: Segmento[] }) {
+function InlineTexto({ valor, links }: { valor?: string; links?: Link[] }) {
   return (
     <>
-      {segmentos.map((seg, i) => {
-        if (seg.tipo === "enlace") {
-          return (
-            <a
-              key={i}
-              href={seg.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-bold text-blue-600 underline hover:text-blue-800"
-            >
-              {seg.valor}
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          );
-        }
-        if (seg.tipo === "email") {
-          return (
-            <a
-              key={i}
-              href={seg.url}
-              className="font-bold text-blue-600 underline hover:text-blue-800"
-            >
-              {seg.valor}
-            </a>
-          );
-        }
-        return <span key={i}>{seg.valor} </span>;
-      })}
+      {valor && <span>{valor}</span>}
+      {links?.map((link, i) => (
+        <a
+          key={i}
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 font-bold text-blue-600 underline hover:text-blue-800 ml-1"
+        >
+          {link.texto}
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      ))}
     </>
   );
 }
@@ -112,7 +104,7 @@ function RenderContenido({ items }: { items: ContenidoItem[] }) {
                 {item.clave}
               </span>
               <span className="text-sm text-slate-700">
-                <InlineSegmentos segmentos={item.segmentos ?? []} />
+                <InlineTexto valor={item.valor} links={item.links} />
               </span>
             </div>
           );
@@ -121,7 +113,7 @@ function RenderContenido({ items }: { items: ContenidoItem[] }) {
         if (item.tipo === "texto") {
           return (
             <p key={i} className="text-sm text-slate-700">
-              <InlineSegmentos segmentos={item.segmentos ?? []} />
+              <InlineTexto valor={item.valor} links={item.links} />
             </p>
           );
         }
@@ -130,13 +122,10 @@ function RenderContenido({ items }: { items: ContenidoItem[] }) {
           return (
             <ul key={i} className="space-y-2">
               {item.items?.map((li, j) => (
-                <li
-                  key={j}
-                  className="flex gap-2 text-sm text-slate-600 items-start"
-                >
+                <li key={j} className="flex gap-2 text-sm text-slate-600 items-start">
                   <span className="mt-1.5 w-1.5 h-1.5 bg-red-600 rounded-full shrink-0" />
                   <span>
-                    <InlineSegmentos segmentos={li.segmentos} />
+                    <InlineTexto valor={li.texto} links={li.links} />
                   </span>
                 </li>
               ))}

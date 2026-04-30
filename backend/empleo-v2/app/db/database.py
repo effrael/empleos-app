@@ -24,6 +24,23 @@ def close_conn():
         _conn = None
 
 
+def check_subscription(user_id: str) -> bool:
+    """Retorna True si el usuario tiene suscripción activa y no vencida."""
+    conn = get_conn()
+    with conn.cursor() as cur:
+        cur.execute(
+            """
+            SELECT 1 FROM public.subscriptions
+            WHERE user_id = %s
+              AND estado = 'activo'
+              AND (fecha_expiracion IS NULL OR fecha_expiracion > NOW())
+            LIMIT 1;
+            """,
+            (user_id,)
+        )
+        return cur.fetchone() is not None
+
+
 def get_existing_urls(user_id: str) -> set:
     conn = get_conn()
     with conn.cursor() as cur:
@@ -117,6 +134,103 @@ def get_pending_job_details(user_id: str) -> list:
               );
             """,
             (user_id,)
+        )
+        return cur.fetchall()
+
+
+def get_paid_users() -> list:
+    """Retorna usuarios con suscripción activa: user_id, email, nombre."""
+    conn = get_conn()
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            """
+            SELECT s.user_id, u.email,
+                   u.raw_user_meta_data->>'full_name' AS nombre
+            FROM public.subscriptions s
+            JOIN auth.users u ON u.id = s.user_id
+            WHERE s.estado = 'activo'
+              AND (s.fecha_expiracion IS NULL OR s.fecha_expiracion > NOW());
+            """
+        )
+        return cur.fetchall()
+
+
+def get_perfil_raw(user_id: str) -> Optional[dict]:
+    """Lee onboarding + carrera + nivel_estudios + departamentos directo desde DB."""
+    conn = get_conn()
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            "SELECT * FROM public.user_onboarding WHERE user_id = %s LIMIT 1;",
+            (user_id,)
+        )
+        onboarding = cur.fetchone()
+        if not onboarding:
+            return None
+
+        carrera_label = ""
+        if onboarding.get("carrera"):
+            cur.execute(
+                "SELECT label FROM public.carreras WHERE id = %s LIMIT 1;",
+                (onboarding["carrera"],)
+            )
+            row = cur.fetchone()
+            carrera_label = row["label"] if row else ""
+
+        nivel_label = ""
+        if onboarding.get("nivel_estudios"):
+            cur.execute(
+                "SELECT label FROM public.niveles_estudios WHERE id = %s LIMIT 1;",
+                (onboarding["nivel_estudios"],)
+            )
+            row = cur.fetchone()
+            nivel_label = row["label"] if row else ""
+
+        ubicacion_codes = onboarding.get("ubicacion") or []
+        if isinstance(ubicacion_codes, str):
+            ubicacion_codes = [ubicacion_codes]
+
+        lugares = []
+        if ubicacion_codes:
+            cur.execute(
+                "SELECT label FROM public.departamentos WHERE codigo = ANY(%s);",
+                (ubicacion_codes,)
+            )
+            lugares = [r["label"] for r in cur.fetchall()]
+
+        return {
+            "carrera_label": carrera_label,
+            "nivel_label": nivel_label,
+            "ubicacion_codes": ubicacion_codes,
+            "lugares": lugares,
+            "exp_publica": onboarding.get("exp_publica") or {},
+            "exp_privada": onboarding.get("exp_privada") or {},
+        }
+
+
+def count_qualifying_jobs(user_id: str) -> int:
+    """Retorna el total de empleos que califican para el usuario."""
+    conn = get_conn()
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT COUNT(*) FROM public.trabajos_efrael WHERE user_id = %s AND estado = true AND revisado_ai = true;",
+            (user_id,)
+        )
+        return cur.fetchone()[0]
+
+
+def get_all_qualifying_jobs(user_id: str, limit: int = 5) -> list:
+    """Retorna los empleos que califican para el usuario, ordenados por fecha límite más próxima."""
+    conn = get_conn()
+    with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            """
+            SELECT titulo, entidad, ubicacion, sueldo, fecha_limite
+            FROM public.trabajos_efrael
+            WHERE user_id = %s AND estado = true AND revisado_ai = true
+            ORDER BY fecha_limite ASC NULLS LAST
+            LIMIT %s;
+            """,
+            (user_id, limit)
         )
         return cur.fetchall()
 

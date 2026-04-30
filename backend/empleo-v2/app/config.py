@@ -17,6 +17,12 @@ class Settings:
     scraper_timeout: int = int(os.getenv("SCRAPER_TIMEOUT", "30"))
     scraper_user_agent: str = "Mozilla/5.0 (compatible; EmpleoBot/1.0)"
     log_level: str = os.getenv("LOG_LEVEL", "INFO")
+    n8n_webhook_url: str = os.getenv("N8N_WEBHOOK_URL", "")
+    allowed_origins: list = None
+
+    def __post_init__(self):
+        raw = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000")
+        self.allowed_origins = [o.strip() for o in raw.split(",") if o.strip()]
 
 
 settings = Settings()

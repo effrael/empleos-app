@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { NavMain } from "@/components/nav-main";
 import { NavSecondary } from "@/components/nav-secondary";
 import { NavUser } from "@/components/nav-user";
+import { AyudaModal } from "@/components/ayuda-modal";
 import {
   Sidebar,
   SidebarContent,
@@ -94,18 +95,7 @@ const data = {
       icon: <ListIcon />,
     },
   ],
-  navSecondary: [
-    {
-      title: "Ayuda",
-      url: "#",
-      icon: <CircleHelpIcon />,
-    },
-    /** {
-   title: "Ajustes",
-      url: "#",
-      icon: <Settings2Icon />,
-    }, */
-  ],
+  navSecondary: [],
 };
 
 export function AppSidebar({
@@ -158,7 +148,9 @@ export function AppSidebar({
         ) : (
           <>
             <NavMain items={data.navMain} />
-            <NavSecondary items={data.navSecondary} className="mt-auto" />
+            <NavSecondary items={data.navSecondary} className="mt-auto">
+              <AyudaModal user={user} />
+            </NavSecondary>
           </>
         )}
       </SidebarContent>

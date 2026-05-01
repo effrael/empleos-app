@@ -32,8 +32,11 @@ def check_subscription(user_id: str) -> bool:
             """
             SELECT 1 FROM public.subscriptions
             WHERE user_id = %s
-              AND estado = 'activo'
-              AND (fecha_expiracion IS NULL OR fecha_expiracion > NOW())
+              AND (
+                (estado = 'activo' AND (fecha_expiracion IS NULL OR fecha_expiracion > NOW()))
+                OR
+                (estado = 'cancelado' AND fecha_expiracion > NOW())
+              )
             LIMIT 1;
             """,
             (user_id,)

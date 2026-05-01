@@ -1,21 +1,21 @@
-import { createSupabaseServerClient } from "@/lib/server"
-import { redirect } from "next/navigation"
-import { UserProvider } from "@/app/contexts/UserContext"
-import { AppSidebar } from "@/components/app-sidebar"
-import { SiteHeader } from "@/components/site-header"
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
+import { createSupabaseServerClient } from "@/lib/server";
+import { redirect } from "next/navigation";
+import { UserProvider } from "@/app/contexts/UserContext";
+import { AppSidebar } from "@/components/app-sidebar";
+import { SiteHeader } from "@/components/site-header";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 export async function OnboardingShell({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
-  const supabase = await createSupabaseServerClient()
+  const supabase = await createSupabaseServerClient();
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await supabase.auth.getUser();
 
-  if (!user) redirect("/")
+  if (!user) redirect("/");
 
   return (
     <UserProvider user={user}>
@@ -27,12 +27,12 @@ export async function OnboardingShell({
           } as React.CSSProperties
         }
       >
-        <AppSidebar variant="inset" user={user} locked />
+        <AppSidebar variant="sidebar" user={user} locked />
         <SidebarInset>
           <SiteHeader />
           <div className="flex flex-1 flex-col">{children}</div>
         </SidebarInset>
       </SidebarProvider>
     </UserProvider>
-  )
+  );
 }

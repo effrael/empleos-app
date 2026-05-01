@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { saveOnboardingData } from "@/app/actions/onboarding";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -15,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { DepartamentosSelect } from "@/components/departamentos-select";
 import {
   GraduationCap,
@@ -22,6 +24,7 @@ import {
   Briefcase,
   ChevronRight,
   ChevronLeft,
+  CheckIcon,
 } from "lucide-react";
 
 export type { OpcionSelect } from "@/components/departamentos-select";
@@ -239,7 +242,8 @@ export default function FormClient({
                 {/* Nivel de Estudios */}
                 <div className="space-y-1.5">
                   <Label>
-                    Nivel de Estudios <span className="text-destructive">*</span>
+                    Nivel de Estudios{" "}
+                    <span className="text-destructive">*</span>
                   </Label>
                   <Select
                     onValueChange={(v) => {
@@ -291,7 +295,9 @@ export default function FormClient({
                     error={errors.ubicacion}
                   />
                   {errors.ubicacion && (
-                    <p className="text-xs text-destructive">{errors.ubicacion}</p>
+                    <p className="text-xs text-destructive">
+                      {errors.ubicacion}
+                    </p>
                   )}
                 </div>
 
@@ -504,6 +510,7 @@ export default function FormClient({
         {/* ── Navegación ── */}
         <div className="flex justify-between">
           <Button
+            size={"lg"}
             variant="ghost"
             onClick={() => setStep((s) => s - 1)}
             disabled={step === 0 || saving}
@@ -512,7 +519,12 @@ export default function FormClient({
             Anterior
           </Button>
 
-          <Button onClick={handleNext} disabled={saving}>
+          <Button
+            size={"lg"}
+            className="cursor-pointer"
+            onClick={handleNext}
+            disabled={saving}
+          >
             {saving ? (
               "Guardando..."
             ) : isLastStep ? (

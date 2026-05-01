@@ -26,6 +26,7 @@ import {
   XIcon,
   MapPinIcon,
   CalendarIcon,
+  Loader2Icon,
 } from "lucide-react";
 import type { Database } from "@/types/database";
 
@@ -55,6 +56,18 @@ function SubscriptionBadge({ estado }: { estado: string }) {
     activo: {
       label: "Activa",
       className: "bg-green-50 text-green-700 border-green-200",
+    },
+    pendiente: {
+      label: "Pendiente",
+      className: "bg-yellow-50 text-yellow-700 border-yellow-200",
+    },
+    cancelado: {
+      label: "Cancelada",
+      className: "bg-orange-50 text-orange-700 border-orange-200",
+    },
+    suspendido: {
+      label: "Suspendida",
+      className: "bg-red-50 text-red-700 border-red-200",
     },
     inactivo: {
       label: "Inactiva",
@@ -91,6 +104,7 @@ export function CuentaClient({
 }) {
   const [editing, setEditing] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [cancelling, setCancelling] = useState(false);
 
   const [carrera, setCarrera] = useState(onboarding?.carrera ?? "");
   const [nivelEstudios, setNivelEstudios] = useState(
@@ -124,6 +138,24 @@ export function CuentaClient({
         toast.error("Error al guardar");
       }
     });
+  };
+
+  const handleCancelSubscription = async () => {
+    if (!confirm("¿Estás seguro? Tu acceso continuará hasta el fin del período pagado.")) return;
+    setCancelling(true);
+    try {
+      const res = await fetch("/api/subscriptions/cancel", { method: "POST" });
+      if (res.ok) {
+        toast.success("Suscripción cancelada. Tu acceso continúa hasta que venza.");
+        window.location.reload();
+      } else {
+        toast.error("No se pudo cancelar la suscripción");
+      }
+    } catch {
+      toast.error("Error al cancelar");
+    } finally {
+      setCancelling(false);
+    }
   };
 
   const handleCancel = () => {
@@ -496,22 +528,32 @@ export function CuentaClient({
               {subscription ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">
-                      Estado
-                    </span>
+                    <span className="text-sm text-muted-foreground">Estado</span>
                     <SubscriptionBadge estado={subscription.estado} />
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">Plan</span>
                     <span className="text-sm font-medium text-slate-700 capitalize">
-                      {subscription.tipo}
+                      {subscription.tipo === "mensual"
+                        ? "Mensual"
+                        : subscription.tipo === "trimestral"
+                        ? "Trimestral (3 meses)"
+                        : subscription.tipo}
                     </span>
                   </div>
+                  {(subscription as Record<string, unknown>).metodo_pago && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm text-muted-foreground">Método</span>
+                      <span className="text-sm font-medium text-slate-700">
+                        {(subscription as Record<string, unknown>).metodo_pago === "tarjeta"
+                          ? "Tarjeta (automático)"
+                          : "Yape / Plin"}
+                      </span>
+                    </div>
+                  )}
                   {subscription.monto && (
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">
-                        Monto
-                      </span>
+                      <span className="text-sm text-muted-foreground">Monto</span>
                       <span className="text-sm font-medium text-slate-700">
                         {subscription.moneda ?? "PEN"} {subscription.monto}
                       </span>
@@ -524,9 +566,7 @@ export function CuentaClient({
                         Desde
                       </span>
                       <span className="text-sm text-slate-700">
-                        {new Date(subscription.fecha_inicio).toLocaleDateString(
-                          "es-PE",
-                        )}
+                        {new Date(subscription.fecha_inicio).toLocaleDateString("es-PE")}
                       </span>
                     </div>
                   )}
@@ -534,14 +574,31 @@ export function CuentaClient({
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground flex items-center gap-1">
                         <CalendarIcon className="w-3 h-3" />
-                        Vence
+                        {subscription.estado === "cancelado" ? "Acceso hasta" : "Próximo cobro"}
                       </span>
                       <span className="text-sm text-slate-700">
-                        {new Date(
-                          subscription.fecha_expiracion,
-                        ).toLocaleDateString("es-PE")}
+                        {new Date(subscription.fecha_expiracion).toLocaleDateString("es-PE")}
                       </span>
                     </div>
+                  )}
+                  {subscription.estado === "activo" && (
+                    <div className="pt-2 border-t border-gray-50">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full text-xs text-muted-foreground hover:text-destructive"
+                        onClick={handleCancelSubscription}
+                        disabled={cancelling}
+                      >
+                        {cancelling && <Loader2Icon className="w-3 h-3 mr-1.5 animate-spin" />}
+                        Cancelar suscripción
+                      </Button>
+                    </div>
+                  )}
+                  {subscription.estado === "cancelado" && (
+                    <p className="text-xs text-orange-600 pt-1">
+                      Tu suscripción fue cancelada. El acceso continúa hasta la fecha indicada.
+                    </p>
                   )}
                 </div>
               ) : (

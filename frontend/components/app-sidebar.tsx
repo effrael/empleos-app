@@ -115,7 +115,7 @@ export function AppSidebar({
               <a href="/">
                 <img src="https://trabajape.com/favicon.ico" alt="" />
                 <img
-                  src="https://trabajape.com/logo.svg"
+                  src="https://files.catbox.moe/gobire.webp"
                   alt="Logo trabaja pe"
                   className="w-1/2"
                 />

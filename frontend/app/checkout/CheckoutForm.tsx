@@ -1,14 +1,21 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { initMercadoPago, CardPayment } from "@mercadopago/sdk-react"
-import Script from "next/script"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Loader2Icon, CreditCardIcon, SmartphoneIcon, CheckIcon, ArrowLeftIcon } from "lucide-react"
-import { cn } from "@/lib/utils"
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { initMercadoPago, CardPayment } from "@mercadopago/sdk-react";
+import Script from "next/script";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Loader2Icon,
+  CreditCardIcon,
+  SmartphoneIcon,
+  CheckIcon,
+  ChevronDownIcon,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Card } from "@/components/ui/card";
 
 const PLANES = [
   {
@@ -23,100 +30,114 @@ const PLANES = [
     id: "trimestral" as const,
     label: "3 meses",
     precio: 30,
-    descripcion: "Equivale a S/. 10/mes",
+    descripcion: "Paga 3 meses S/ 10.00 c/u",
     badge: "Ahorra 17%",
     frecuencia: "3 meses",
   },
-]
+];
 
-type PlanId = "mensual" | "trimestral"
-type Metodo = "tarjeta" | "yape"
-type Vista = "selector" | "tarjeta" | "yape"
+type PlanId = "mensual" | "trimestral";
+type Metodo = "tarjeta" | "yape";
 
-export function CheckoutForm() {
-  const [plan, setPlan] = useState<PlanId>("mensual")
-  const [vista, setVista] = useState<Vista>("selector")
-  const [loading, setLoading] = useState(false)
-  const [yapiError, setYapeError] = useState("")
-  const [phoneNumber, setPhoneNumber] = useState("")
-  const [otp, setOtp] = useState("")
-  const [mpReady, setMpReady] = useState(false)
-  const router = useRouter()
+export function CheckoutForm({
+  email = "",
+  dni = "",
+}: {
+  email?: string;
+  dni?: string;
+}) {
+  const [plan, setPlan] = useState<PlanId>("trimestral");
+  const [metodo, setMetodo] = useState<Metodo>("tarjeta");
+  const [loading, setLoading] = useState(false);
+  const [yapeError, setYapeError] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [otp, setOtp] = useState("");
+  const [mpReady, setMpReady] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
-    if (vista === "tarjeta") {
-      initMercadoPago(process.env.NEXT_PUBLIC_MP_PUBLIC_KEY!, { locale: "es-PE" })
+    if (metodo === "tarjeta") {
+      initMercadoPago(process.env.NEXT_PUBLIC_MP_PUBLIC_KEY!, {
+        locale: "es-PE",
+      });
     }
-  }, [vista])
+  }, [metodo]);
 
-  const planConfig = PLANES.find((p) => p.id === plan)!
+  const planConfig = PLANES.find((p) => p.id === plan)!;
 
   // ── Yape ──────────────────────────────────────────────────────────────────
   const handleYape = async () => {
     if (!phoneNumber || phoneNumber.length < 9) {
-      setYapeError("Ingresa un número válido de 9 dígitos")
-      return
+      setYapeError("Ingresa un número válido de 9 dígitos");
+      return;
     }
     if (!otp || otp.length < 6) {
-      setYapeError("Ingresa el código OTP de 6 dígitos")
-      return
+      setYapeError("Ingresa el código OTP de 6 dígitos");
+      return;
     }
-    setLoading(true)
-    setYapeError("")
+    setLoading(true);
+    setYapeError("");
     try {
-      // Generar token Yape con el SDK JS cargado via Script
-      const win = window as unknown as Record<string, unknown>
+      const win = window as unknown as Record<string, unknown>;
       const MercadoPago = win.MercadoPago as new (key: string) => {
-        yape: (opts: { otp: string; phoneNumber: string }) => { create: () => Promise<{ id: string }> }
-      }
-      const mpInstance = new MercadoPago(process.env.NEXT_PUBLIC_MP_PUBLIC_KEY!)
-      const yapeInstance = mpInstance.yape({ otp, phoneNumber })
-      const yapeToken = await yapeInstance.create()
+        yape: (opts: { otp: string; phoneNumber: string }) => {
+          create: () => Promise<{ id: string }>;
+        };
+      };
+      const mpInstance = new MercadoPago(
+        process.env.NEXT_PUBLIC_MP_PUBLIC_KEY!,
+      );
+      const yapeInstance = mpInstance.yape({ otp, phoneNumber });
+      const yapeToken = await yapeInstance.create();
 
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan, metodo: "yape", token: yapeToken.id }),
-      })
-      const data = await res.json()
+      });
       if (res.status === 402) {
-        setYapeError("Pago rechazado por Yape. Verifica tu saldo e intenta de nuevo.")
-        setLoading(false)
-        return
+        setYapeError(
+          "Pago rechazado por Yape. Verifica tu saldo e intenta de nuevo.",
+        );
+        setLoading(false);
+        return;
       }
-      if (!res.ok) throw new Error()
-      router.refresh()
-      router.push("/checkout/success")
+      if (!res.ok) throw new Error();
+      router.refresh();
+      router.push("/checkout/success");
     } catch {
-      setYapeError("Error al procesar. Verifica el código e intenta de nuevo.")
-      setLoading(false)
+      setYapeError("Error al procesar. Verifica el código e intenta de nuevo.");
+      setLoading(false);
     }
-  }
+  };
 
-  // ── CardForm callbacks ─────────────────────────────────────────────────────
+  // ── Tarjeta ────────────────────────────────────────────────────────────────
   const onSubmitCard = async (formData: Record<string, unknown>) => {
-    console.log("[CardPayment] formData recibido:", JSON.stringify(formData, null, 2))
-    setLoading(true)
+    console.log(
+      "[CardPayment] formData recibido:",
+      JSON.stringify(formData, null, 2),
+    );
+    setLoading(true);
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan, metodo: "tarjeta", ...formData }),
-      })
-      if (!res.ok) throw new Error()
-      const { redirectUrl } = await res.json()
-      router.refresh()
-      router.push(redirectUrl)
+      });
+      if (!res.ok) throw new Error();
+      const { redirectUrl } = await res.json();
+      router.refresh();
+      router.push(redirectUrl);
     } catch {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
-  // ── Vista: selector de plan y método ──────────────────────────────────────
-  if (vista === "selector") {
-    return (
-      <div className="space-y-5">
-        {/* Selector de plan */}
+  return (
+    <div className="space-y-6">
+      {/* 1. Plan */}
+      <div>
+        <p className="text-sm font-semibold mb-3">1. Elige tu plan</p>
         <div className="grid grid-cols-2 gap-3">
           {PLANES.map((p) => (
             <button
@@ -137,7 +158,9 @@ export function CheckoutForm() {
               <div className="flex items-start justify-between gap-1">
                 <div>
                   <p className="text-sm font-semibold">{p.label}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{p.descripcion}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {p.descripcion}
+                  </p>
                 </div>
                 {plan === p.id && (
                   <CheckIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
@@ -147,134 +170,159 @@ export function CheckoutForm() {
             </button>
           ))}
         </div>
-
-        {/* Botones de método */}
-        <div className="space-y-2.5">
-          <Button className="w-full" size="lg" onClick={() => setVista("tarjeta")}>
-            <CreditCardIcon className="w-4 h-4 mr-2" />
-            Pagar con tarjeta
-          </Button>
-          <Button variant="outline" className="w-full" size="lg" onClick={() => setVista("yape")}>
-            <SmartphoneIcon className="w-4 h-4 mr-2" />
-            Pagar con Yape
-          </Button>
-        </div>
-
-        <p className="text-center text-xs text-muted-foreground">
-          Tarjeta: se cobra automáticamente cada {planConfig.frecuencia} · Yape: renovación manual
-        </p>
       </div>
-    )
-  }
 
-  // ── Vista: Yape ────────────────────────────────────────────────────────────
-  if (vista === "yape") {
-    return (
-      <div className="space-y-4">
-        <Script
-          src="https://sdk.mercadopago.com/js/v2"
-          onReady={() => setMpReady(true)}
-        />
-        <button
-          onClick={() => setVista("selector")}
-          className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        >
-          <ArrowLeftIcon className="w-3.5 h-3.5" />
-          Volver
-        </button>
-
-        <div className="bg-muted/50 rounded-xl p-4 flex items-center justify-between">
-          <div>
-            <p className="text-xs text-muted-foreground">Plan {planConfig.label}</p>
-            <p className="text-lg font-bold">S/. {planConfig.precio}</p>
-          </div>
-          <SmartphoneIcon className="w-6 h-6 text-muted-foreground" />
+      {/* 2. Método de pago */}
+      <div>
+        <p className="text-sm font-semibold mb-3">2. Método de pago</p>
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <button
+            onClick={() => setMetodo("tarjeta")}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
+              metodo === "tarjeta"
+                ? "border-2 border-[#0a1ca5] bg-[#0a1ca5]/5 text-[#0a1ca5]"
+                : "border-border text-muted-foreground hover:border-[#0a1ca5]/40",
+            )}
+          >
+            <CreditCardIcon className="w-4 h-4" />
+            Tarjeta
+            {metodo === "tarjeta" && (
+              <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
+            )}
+          </button>
+          <button
+            onClick={() => setMetodo("yape")}
+            className={cn(
+              "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
+              metodo === "yape"
+                ? "border-2 border-[#6C2D8A] bg-[#6C2D8A]/5 text-[#6C2D8A]"
+                : "border-border text-muted-foreground hover:border-[#6C2D8A]/40",
+            )}
+          >
+            <SmartphoneIcon className="w-4 h-4" />
+            Yape
+            {metodo === "yape" && (
+              <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
+            )}
+          </button>
         </div>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="phone">Número de Yape (9 dígitos)</Label>
-            <Input
-              id="phone"
-              type="tel"
-              maxLength={9}
-              placeholder="999 999 999"
-              value={phoneNumber}
-              onChange={(e) => {
-                setPhoneNumber(e.target.value.replace(/\D/g, ""))
-                setYapeError("")
-              }}
+        {/* Formulario de tarjeta */}
+        {metodo === "tarjeta" && (
+          <div className="rounded-2xl border-2 border-[#0a1ca5] md:p-2">
+            {loading && (
+              <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground text-sm">
+                <Loader2Icon className="w-4 h-4 animate-spin" />
+                Procesando pago...
+              </div>
+            )}
+            <div className={loading ? "hidden" : "w-full"}>
+              <CardPayment
+                initialization={{
+                  amount: planConfig.precio,
+                  payer: {
+                    email,
+                    ...(dni && {
+                      identification: { type: "DNI", number: dni },
+                    }),
+                  },
+                }}
+                customization={{
+                  paymentMethods: { minInstallments: 1, maxInstallments: 1 },
+                  visual: {
+                    style: { theme: "default" },
+                    hideFormTitle: true,
+                    // @ts-ignore — propiedad no tipada en el SDK pero soportada
+                    payerInfoEditable: false,
+                  },
+                }}
+                onSubmit={onSubmitCard}
+                onError={(err) => console.error("[CardPayment error]", err)}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Formulario de Yape */}
+        {metodo === "yape" && (
+          <div className="space-y-3 rounded-2xl border-2 border-[#6C2D8A] p-4 md:p-6">
+            <Script
+              src="https://sdk.mercadopago.com/js/v2"
+              onReady={() => setMpReady(true)}
             />
+            <p className="text-base font-semibold mb-4">Pagar con Yape</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="phone">Celular</Label>
+              <Input
+                id="phone"
+                type="tel"
+                maxLength={9}
+                placeholder="Ingresa tu celular Yape"
+                value={phoneNumber}
+                className="focus-visible:border-[#6C2D8A] focus-visible:ring-[#6C2D8A]/20"
+                onChange={(e) => {
+                  setPhoneNumber(e.target.value.replace(/\D/g, ""));
+                  setYapeError("");
+                }}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="otp">Código de Aprobación</Label>
+              <Input
+                id="otp"
+                type="text"
+                maxLength={6}
+                placeholder="Pega tu código de aprobación"
+                value={otp}
+                className="focus-visible:border-[#6C2D8A] focus-visible:ring-[#6C2D8A]/20"
+                onChange={(e) => {
+                  setOtp(e.target.value.replace(/\D/g, ""));
+                  setYapeError("");
+                }}
+              />
+            </div>
+            {yapeError && (
+              <p className="text-xs text-destructive">{yapeError}</p>
+            )}
+            <Button
+              className="w-full bg-[#6C2D8A] hover:bg-[#571f72] text-white !py-3 h-12"
+              onClick={handleYape}
+              disabled={loading || !mpReady}
+            >
+              {loading ? (
+                <Loader2Icon className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
+              {loading
+                ? "Procesando..."
+                : !mpReady
+                  ? "Cargando..."
+                  : "Confirmar pago con Yape"}
+            </Button>
+            <Card className="p-4">
+              <p className="text-md font-semibold mb-2">
+                Instrucciones para realizar el pago
+              </p>
+              <ul className="list-decimal list-inside space-y-1">
+                <li>
+                  Ingresa tu <strong>número de celular</strong> a asociado a tu
+                  cuenta de <strong>Yape</strong>
+                </li>
+                <li>
+                  Abre la app Yape. En el menú, haz clic en
+                  <strong>"Aprobar compras"</strong>, luego copia el
+                  <strong>"Código de aprobación"</strong> que aparece, este será
+                  válido por algunos minutos
+                </li>
+                <li>Pega el código de aprobación en esta panatalla</li>
+                <li>
+                  Haz clic en <strong>"Confirmar pago con Yape"</strong> ¡listo!
+                </li>
+              </ul>
+            </Card>
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="otp">Código OTP de Yape</Label>
-            <Input
-              id="otp"
-              type="text"
-              maxLength={6}
-              placeholder="123456"
-              value={otp}
-              onChange={(e) => {
-                setOtp(e.target.value.replace(/\D/g, ""))
-                setYapeError("")
-              }}
-            />
-            <p className="text-xs text-muted-foreground">
-              Abre tu app de Yape → Servicios → ingresa el código que aparece.
-            </p>
-          </div>
-          {yapiError && <p className="text-xs text-destructive">{yapiError}</p>}
-        </div>
-
-        <Button className="w-full" size="lg" onClick={handleYape} disabled={loading || !mpReady}>
-          {loading ? <Loader2Icon className="w-4 h-4 mr-2 animate-spin" /> : null}
-          {loading ? "Procesando..." : !mpReady ? "Cargando..." : "Confirmar pago con Yape"}
-        </Button>
+        )}
       </div>
-    )
-  }
-
-  // ── Vista: Tarjeta (CardForm) ──────────────────────────────────────────────
-  return (
-    <div className="space-y-4">
-      <button
-        onClick={() => setVista("selector")}
-        className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeftIcon className="w-3.5 h-3.5" />
-        Volver
-      </button>
-
-      <div className="bg-muted/50 rounded-xl p-4 flex items-center justify-between">
-        <div>
-          <p className="text-xs text-muted-foreground">Plan {planConfig.label} · Auto-renovación</p>
-          <p className="text-lg font-bold">S/. {planConfig.precio} / {planConfig.frecuencia}</p>
-        </div>
-        <CreditCardIcon className="w-6 h-6 text-muted-foreground" />
-      </div>
-
-      {loading && (
-        <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground text-sm">
-          <Loader2Icon className="w-4 h-4 animate-spin" />
-          Procesando pago...
-        </div>
-      )}
-
-      <div className={loading ? "hidden" : ""}>
-        <CardPayment
-          initialization={{ amount: planConfig.precio }}
-          customization={{
-            paymentMethods: { minInstallments: 1, maxInstallments: 1 },
-            visual: { style: { theme: "default" } },
-          }}
-          onSubmit={onSubmitCard}
-          onError={(err) => console.error("[CardPayment error]", err)}
-        />
-      </div>
-
-      <p className="text-center text-xs text-muted-foreground">
-        Tu tarjeta se cobrará automáticamente cada {planConfig.frecuencia}. Puedes cancelar cuando quieras.
-      </p>
     </div>
-  )
+  );
 }

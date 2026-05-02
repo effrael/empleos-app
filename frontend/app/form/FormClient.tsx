@@ -192,19 +192,13 @@ export default function FormClient({
 
         {/* ── Card del step activo ── */}
         <Card>
-          <CardContent className="pt-6 space-y-5">
+          <CardContent className="pt-2 space-y-5">
             {/* STEP 0 — Formación + Ubicación + Resumen */}
             {step === 0 && (
               <>
-                <div className="space-y-1">
-                  <h3 className="font-semibold text-base">
-                    Formación Académica
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Indica tu carrera, nivel de estudios, dónde quieres trabajar
-                    y un resumen profesional.
-                  </p>
-                </div>
+                <h3 className="font-semibold text-base text-center">
+                  Formación Académica
+                </h3>
 
                 {/* Carrera */}
                 <div className="space-y-1.5">

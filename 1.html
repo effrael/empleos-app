@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConvocaPro — Activa tu plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #D52B1E;
+    --red-light: #fff0ee;
+    --red-dark: #a81f14;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e4e4e4;
+    --surface: #fafafa;
+    --white: #ffffff;
+    --success: #1a7a45;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .wrapper {
+    width: 100%;
+    max-width: 960px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    background: var(--white);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.10);
+  }
+
+  /* LEFT PANEL */
+  .left {
+    background: var(--red);
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .left::before {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+
+  .left::after {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .brand {
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    opacity: 0.75;
+    font-weight: 500;
+  }
+
+  .left-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    line-height: 1.25;
+    margin-bottom: 1rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .left-sub {
+    font-size: 14px;
+    opacity: 0.80;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    opacity: 0.92;
+    line-height: 1.5;
+  }
+
+  .feature-list li::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='white' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 12px;
+    background-color: rgba(255,255,255,0.18);
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat-box {
+    background: rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 14px;
+  }
+
+  .stat-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    opacity: 0.75;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* RIGHT PANEL */
+  .right {
+    padding: 3rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .right-header {
+    margin-bottom: 2rem;
+  }
+
+  .right-header h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .right-header p {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* PLAN SELECTOR */
+  .plan-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+
+  .plans {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+
+  .plan-card {
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    background: var(--white);
+  }
+
+  .plan-card:hover { border-color: var(--red); }
+
+  .plan-card.active {
+    border-color: var(--red);
+    background: var(--red-light);
+  }
+
+  .plan-card .badge {
+    position: absolute;
+    top: -10px; right: 12px;
+    background: var(--red);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .plan-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .plan-renewal {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .plan-price {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--text);
+  }
+
+  .plan-price span {
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .plan-equiv {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 1.2rem 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--border);
+  }
+
+  /* PAYMENT METHODS */
+  .pay-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+  }
+
+  .pay-tab {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.15s;
+    background: white;
+  }
+
+  .pay-tab.active {
+    border-color: var(--text);
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  .pay-tab svg { width: 18px; height: 18px; }
+
+  /* FORM */
+  .form-section { display: flex; flex-direction: column; gap: 12px; }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.2px;
+  }
+
+  .field input, .field select {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .field input:focus, .field select:focus {
+    border-color: var(--red);
+  }
+
+  .field input::placeholder { color: #c0c0c0; font-size: 13px; }
+
+  .doc-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 8px;
+  }
+
+  .doc-row select {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+  }
+
+  /* CARD LOGOS */
+  .card-logos {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .card-logo {
+    height: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 3px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+  }
+
+  .card-logo.visa { color: #1a1f71; }
+  .card-logo.mc { color: #eb001b; }
+
+  /* CTA */
+  .cta-btn {
+    width: 100%;
+    background: var(--red);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    margin-top: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+    letter-spacing: 0.2px;
+  }
+
+  .cta-btn:hover { background: var(--red-dark); }
+  .cta-btn:active { transform: scale(0.99); }
+
+  .lock-icon {
+    width: 14px; height: 14px;
+    fill: none; stroke: white; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  .trust-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  /* YAPE PANEL */
+  .yape-panel { display: none; flex-direction: column; gap: 12px; }
+  .yape-panel.visible { display: flex; }
+  .card-panel { display: flex; flex-direction: column; gap: 12px; }
+  .card-panel.hidden { display: none; }
+
+  .yape-info {
+    background: #f0f9f4;
+    border: 1px solid #c3e6d2;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: #1a7a45;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 700px) {
+    .wrapper { grid-template-columns: 1fr; }
+    .left { padding: 2rem 1.5rem; }
+    .right { padding: 2rem 1.5rem; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- LEFT -->
+  <div class="left">
+    <div>
+      <div class="brand">ConvocaPro</div>
+    </div>
+
+    <div>
+      <h1 class="left-title">Tu búsqueda de empleo público, en piloto automático</h1>
+      <p class="left-sub">Recibe las convocatorias que encajan con tu perfil antes que nadie. Sin filtrar portales manualmente.</p>
+
+      <ul class="feature-list">
+        <li>Convocatorias del sector público actualizadas a diario</li>
+        <li>Filtradas automáticamente según tu experiencia y perfil</li>
+        <li>Detalle completo de cada plaza: requisitos, fechas, bases</li>
+        <li>Alertas inmediatas cuando aparece una convocatoria nueva</li>
+        <li>Acceso desde cualquier dispositivo</li>
+        <li>Cancela cuando quieras, sin compromisos</li>
+      </ul>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">+2,400</div>
+        <div class="stat-label">Convocatorias / mes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">98%</div>
+        <div class="stat-label">Tasa de satisfacción</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="right-header">
+      <h2>Activa tu acceso</h2>
+      <p>Tu perfil ya está listo. Solo elige tu plan y empieza hoy.</p>
+    </div>
+
+    <!-- PLAN -->
+    <div class="plan-label">Elige tu plan</div>
+    <div class="plans">
+      <div class="plan-card active" onclick="selectPlan(this, 'mensual')">
+        <div class="plan-name">Mensual</div>
+        <div class="plan-renewal">Auto-renovación mensual</div>
+        <div class="plan-price">S/. 12 <span>/ mes</span></div>
+      </div>
+      <div class="plan-card" onclick="selectPlan(this, 'trimestral')">
+        <div class="badge">Ahorra 17%</div>
+        <div class="plan-name">3 meses</div>
+        <div class="plan-renewal">S/. 10/mes</div>
+        <div class="plan-price">S/. 30</div>
+        <div class="plan-equiv">Total trimestral</div>
+      </div>
+    </div>
+
+    <div class="divider">Método de pago</div>
+
+    <!-- PAY TABS -->
+    <div class="pay-tabs">
+      <button class="pay-tab active" onclick="setMethod('card', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+        Tarjeta
+      </button>
+      <button class="pay-tab" onclick="setMethod('yape', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="17" r="1"/></svg>
+        Yape
+      </button>
+    </div>
+
+    <!-- CARD FORM -->
+    <div class="card-panel" id="cardPanel">
+      <div class="card-logos">
+        <div class="card-logo visa">VISA</div>
+        <div class="card-logo mc">MC</div>
+        <div class="card-logo">DINERS</div>
+        <div class="card-logo">AMEX</div>
+      </div>
+
+      <div class="form-section">
+        <div class="field">
+          <label>Número de tarjeta</label>
+          <input type="text" placeholder="1234 1234 1234 1234" maxlength="19" oninput="formatCard(this)">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>Vencimiento</label>
+            <input type="text" placeholder="MM/AA" maxlength="5" oninput="formatExpiry(this)">
+          </div>
+          <div class="field">
+            <label>Código de seguridad</label>
+            <input type="text" placeholder="123" maxlength="4">
+          </div>
+        </div>
+        <div class="field">
+          <label>Nombre del titular</label>
+          <input type="text" placeholder="Como aparece en la tarjeta">
+        </div>
+        <div class="field">
+          <label>Documento del titular</label>
+          <div class="doc-row">
+            <select>
+              <option>DNI</option>
+              <option>RUC</option>
+              <option>CE</option>
+            </select>
+            <input type="text" placeholder="99999999">
+          </div>
+        </div>
+        <div class="field">
+          <label>E-mail de confirmación</label>
+          <input type="email" placeholder="ejemplo@email.com">
+        </div>
+      </div>
+    </div>
+
+    <!-- YAPE FORM -->
+    <div class="yape-panel" id="yapePanel">
+      <div class="yape-info">
+        Abre tu app de Yape → Servicios → ingresa el código OTP que aparece
+      </div>
+      <div class="field">
+        <label>Número de Yape (9 dígitos)</label>
+        <input type="tel" placeholder="999 999 999" maxlength="11">
+      </div>
+      <div class="field">
+        <label>Código OTP de Yape</label>
+        <input type="text" placeholder="123456" maxlength="6">
+      </div>
+      <div class="field">
+        <label>E-mail de confirmación</label>
+        <input type="email" placeholder="ejemplo@email.com">
+      </div>
+    </div>
+
+    <button class="cta-btn" id="payBtn">
+      <svg class="lock-icon" viewBox="0 0 24 24">
+        <rect x="5" y="11" width="14" height="10" rx="2"/>
+        <path d="M8 11V7a4 4 0 018 0v4"/>
+      </svg>
+      <span id="btnText">Pagar S/. 12 de forma segura</span>
+    </button>
+
+    <div class="trust-note">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Pago cifrado SSL · Renovación automática · Cancela cuando quieras
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentPlan = 'mensual';
+  let currentMethod = 'card';
+
+  function selectPlan(el, plan) {
+    document.querySelectorAll('.plan-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentPlan = plan;
+    updateBtn();
+  }
+
+  function setMethod(method, el) {
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    currentMethod = method;
+
+    if (method === 'card') {
+      document.getElementById('cardPanel').classList.remove('hidden');
+      document.getElementById('yapePanel').classList.remove('visible');
+    } else {
+      document.getElementById('cardPanel').classList.add('hidden');
+      document.getElementById('yapePanel').classList.add('visible');
+    }
+    updateBtn();
+  }
+
+  function updateBtn() {
+    const prices = { mensual: '12', trimestral: '30' };
+    const method = currentMethod === 'card' ? 'de forma segura' : 'con Yape';
+    document.getElementById('btnText').textContent = `Pagar S/. ${prices[currentPlan]} ${method}`;
+  }
+
+  function formatCard(el) {
+    let v = el.value.replace(/\D/g, '').substring(0,16);
+    el.value = v.match(/.{1,4}/g)?.join(' ') || v;
+  }
+
+  function formatExpiry(el) {
+    let v = el.value.replace(/\D/g, '').substring(0,4);
+    if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2);
+    el.value = v;
+  }
+</script>
+</body>
+</html>

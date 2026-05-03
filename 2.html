@@ -1,391 +1,387 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Pasarela de Pago - Plataforma de Empleos</title>
     <style>
-        :root {
-            --primary-red: #e60000;
-            --primary-blue: #3b82f6;
-            --bg-color: #f4f7f9;
-            --card-bg: #ffffff;
-            --text-main: #1f2937;
-            --text-muted: #6b7280;
-            --border-color: #e5e7eb;
-        }
+      :root {
+        --primary-red: #e60000;
+        --primary-blue: #3b82f6;
+        --bg-color: #f4f7f9;
+        --card-bg: #ffffff;
+        --text-main: #1f2937;
+        --text-muted: #6b7280;
+        --border-color: #e5e7eb;
+      }
 
-        body {
-            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
+      body {
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-main);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
 
+      .checkout-container {
+        display: flex;
+        flex-wrap: wrap;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        max-width: 900px;
+        width: 100%;
+        overflow: hidden;
+      }
+
+      /* Columna Izquierda: Resumen y Beneficios */
+      .summary-section {
+        background-color: #fafafa;
+        padding: 40px;
+        flex: 1;
+        min-width: 300px;
+        border-right: 1px solid var(--border-color);
+      }
+
+      .summary-section h2 {
+        margin-top: 0;
+        font-size: 24px;
+        color: #000;
+      }
+
+      .summary-section p {
+        color: var(--text-muted);
+        font-size: 14px;
+        margin-bottom: 30px;
+      }
+
+      .benefits-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 30px 0;
+      }
+
+      .benefits-list li {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 15px;
+        font-size: 15px;
+        color: #374151;
+      }
+
+      .benefits-list li svg {
+        width: 20px;
+        height: 20px;
+        fill: #10b981;
+        /* Check verde para psicología positiva */
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      .trust-badge {
+        display: flex;
+        align-items: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+      }
+
+      .trust-badge svg {
+        width: 16px;
+        height: 16px;
+        fill: var(--text-muted);
+        margin-right: 8px;
+      }
+
+      /* Columna Derecha: Pago */
+      .payment-section {
+        padding: 40px;
+        flex: 1.5;
+        min-width: 350px;
+      }
+
+      .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        margin-top: 0;
+      }
+
+      /* Selección de Planes */
+      .plans-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .plan-card {
+        border: 2px solid var(--border-color);
+        border-radius: 10px;
+        padding: 15px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.2s;
+      }
+
+      .plan-card:hover {
+        border-color: #cbd5e1;
+      }
+
+      .plan-card.active {
+        border-color: var(--primary-red);
+        background-color: #fffafb;
+      }
+
+      .plan-title {
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+
+      .plan-price {
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .plan-desc {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .badge-discount {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        background: var(--primary-red);
+        color: white;
+        font-size: 11px;
+        font-weight: bold;
+        padding: 4px 8px;
+        border-radius: 20px;
+      }
+
+      /* Formularios */
+      .input-group {
+        margin-bottom: 15px;
+      }
+
+      .input-group label {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 5px;
+        font-weight: 500;
+      }
+
+      .input-group input,
+      .input-group select {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+      }
+
+      .input-group input:focus {
+        outline: none;
+        border-color: var(--primary-blue);
+      }
+
+      .row {
+        display: flex;
+        gap: 15px;
+      }
+
+      .row .input-group {
+        flex: 1;
+      }
+
+      /* Botones y Métodos de Pago */
+      .payment-methods {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .btn-method {
+        flex: 1;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        background: white;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--text-muted);
+      }
+
+      .btn-method.active {
+        border-color: var(--text-main);
+        color: var(--text-main);
+        background: #f9fafb;
+      }
+
+      .btn-pay {
+        width: 100%;
+        padding: 15px;
+        background-color: var(--primary-blue);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        margin-top: 10px;
+        transition: background-color 0.2s;
+      }
+
+      .btn-pay:hover {
+        background-color: #2563eb;
+      }
+
+      .btn-yape {
+        background-color: var(--primary-red);
+      }
+
+      .btn-yape:hover {
+        background-color: #cc0000;
+      }
+
+      /* Responsividad */
+      @media (max-width: 768px) {
         .checkout-container {
-            display: flex;
-            flex-wrap: wrap;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
-            max-width: 900px;
-            width: 100%;
-            overflow: hidden;
+          flex-direction: column;
         }
 
-        /* Columna Izquierda: Resumen y Beneficios */
         .summary-section {
-            background-color: #fafafa;
-            padding: 40px;
-            flex: 1;
-            min-width: 300px;
-            border-right: 1px solid var(--border-color);
+          border-right: none;
+          border-bottom: 1px solid var(--border-color);
+          padding: 25px;
         }
 
-        .summary-section h2 {
-            margin-top: 0;
-            font-size: 24px;
-            color: #000;
-        }
-
-        .summary-section p {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 30px;
-        }
-
-        .benefits-list {
-            list-style: none;
-            padding: 0;
-            margin: 0 0 30px 0;
-        }
-
-        .benefits-list li {
-            display: flex;
-            align-items: flex-start;
-            margin-bottom: 15px;
-            font-size: 15px;
-            color: #374151;
-        }
-
-        .benefits-list li svg {
-            width: 20px;
-            height: 20px;
-            fill: #10b981;
-            /* Check verde para psicología positiva */
-            margin-right: 12px;
-            flex-shrink: 0;
-        }
-
-        .trust-badge {
-            display: flex;
-            align-items: center;
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border-color);
-        }
-
-        .trust-badge svg {
-            width: 16px;
-            height: 16px;
-            fill: var(--text-muted);
-            margin-right: 8px;
-        }
-
-        /* Columna Derecha: Pago */
         .payment-section {
-            padding: 40px;
-            flex: 1.5;
-            min-width: 350px;
+          padding: 25px;
         }
-
-        .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            margin-top: 0;
-        }
-
-        /* Selección de Planes */
-        .plans-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .plan-card {
-            border: 2px solid var(--border-color);
-            border-radius: 10px;
-            padding: 15px;
-            cursor: pointer;
-            position: relative;
-            transition: all 0.2s;
-        }
-
-        .plan-card:hover {
-            border-color: #cbd5e1;
-        }
-
-        .plan-card.active {
-            border-color: var(--primary-red);
-            background-color: #fffafb;
-        }
-
-        .plan-title {
-            font-weight: 600;
-            font-size: 16px;
-            margin-bottom: 5px;
-        }
-
-        .plan-price {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .plan-desc {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .badge-discount {
-            position: absolute;
-            top: -10px;
-            right: -10px;
-            background: var(--primary-red);
-            color: white;
-            font-size: 11px;
-            font-weight: bold;
-            padding: 4px 8px;
-            border-radius: 20px;
-        }
-
-        /* Formularios */
-        .input-group {
-            margin-bottom: 15px;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 13px;
-            margin-bottom: 5px;
-            font-weight: 500;
-        }
-
-        .input-group input,
-        .input-group select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 14px;
-            box-sizing: border-box;
-            transition: border-color 0.2s;
-        }
-
-        .input-group input:focus {
-            outline: none;
-            border-color: var(--primary-blue);
-        }
-
-        .row {
-            display: flex;
-            gap: 15px;
-        }
-
-        .row .input-group {
-            flex: 1;
-        }
-
-        /* Botones y Métodos de Pago */
-        .payment-methods {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .btn-method {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            background: white;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .btn-method.active {
-            border-color: var(--text-main);
-            color: var(--text-main);
-            background: #f9fafb;
-        }
-
-        .btn-pay {
-            width: 100%;
-            padding: 15px;
-            background-color: var(--primary-blue);
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background-color 0.2s;
-        }
-
-        .btn-pay:hover {
-            background-color: #2563eb;
-        }
-
-        .btn-yape {
-            background-color: var(--primary-red);
-        }
-
-        .btn-yape:hover {
-            background-color: #cc0000;
-        }
-
-        /* Responsividad */
-        @media (max-width: 768px) {
-            .checkout-container {
-                flex-direction: column;
-            }
-
-            .summary-section {
-                border-right: none;
-                border-bottom: 1px solid var(--border-color);
-                padding: 25px;
-            }
-
-            .payment-section {
-                padding: 25px;
-            }
-        }
+      }
     </style>
-</head>
+  </head>
 
-<body>
-
+  <body>
     <div class="checkout-container">
+      <div class="summary-section">
+        <h2>Tu perfil está listo</h2>
+        <p>
+          Activa tu acceso para ver todas las convocatorias del sector público
+          que coinciden con tu experiencia.
+        </p>
 
-        <div class="summary-section">
-            <h2>Tu perfil está listo</h2>
-            <p>Activa tu acceso para ver todas las convocatorias del sector público que coinciden con tu experiencia.
-            </p>
+        <ul class="benefits-list">
+          <li>
+            <svg viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+            Convocatorias actualizadas diariamente
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+            Filtradas según tu perfil y experiencia
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+            Detalle completo de cada plaza
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24">
+              <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+            </svg>
+            Cancela cuando quieras, sin compromisos
+          </li>
+        </ul>
 
-            <ul class="benefits-list">
-                <li>
-                    <svg viewBox="0 0 24 24">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    Convocatorias actualizadas diariamente
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    Filtradas según tu perfil y experiencia
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    Detalle completo de cada plaza
-                </li>
-                <li>
-                    <svg viewBox="0 0 24 24">
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                    </svg>
-                    Cancela cuando quieras, sin compromisos
-                </li>
-            </ul>
+        <div class="trust-badge">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"
+            />
+          </svg>
+          Pago 100% seguro y encriptado.
+        </div>
+      </div>
 
-            <div class="trust-badge">
-                <svg viewBox="0 0 24 24">
-                    <path
-                        d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z" />
-                </svg>
-                Pago 100% seguro y encriptado.
-            </div>
+      <div class="payment-section">
+        <h3 class="section-title">1. Elige tu plan</h3>
+        <div class="plans-grid">
+          <div class="plan-card active">
+            <div class="plan-title">Mensual</div>
+            <div class="plan-price">S/. 12</div>
+            <div class="plan-desc">Renueva cada mes automáticamente</div>
+          </div>
+          <div class="plan-card">
+            <div class="badge-discount">Ahorra 17%</div>
+            <div class="plan-title">3 meses</div>
+            <div class="plan-price">S/. 30</div>
+            <div class="plan-desc">Equivale a S/. 10/mes</div>
+          </div>
         </div>
 
-        <div class="payment-section">
-            <h3 class="section-title">1. Elige tu plan</h3>
-            <div class="plans-grid">
-                <div class="plan-card active">
-                    <div class="plan-title">Mensual</div>
-                    <div class="plan-price">S/. 12</div>
-                    <div class="plan-desc">Renueva cada mes automáticamente</div>
-                </div>
-                <div class="plan-card">
-                    <div class="badge-discount">Ahorra 17%</div>
-                    <div class="plan-title">3 meses</div>
-                    <div class="plan-price">S/. 30</div>
-                    <div class="plan-desc">Equivale a S/. 10/mes</div>
-                </div>
-            </div>
-
-            <h3 class="section-title">2. Método de pago</h3>
-            <div class="payment-methods">
-                <button class="btn-method active">💳 Tarjeta</button>
-                <button class="btn-method">📱 Yape</button>
-            </div>
-
-            <div id="form-tarjeta">
-                <div class="input-group">
-                    <label>Número de tarjeta</label>
-                    <input type="text" placeholder="1234 1234 1234 1234">
-                </div>
-                <div class="row">
-                    <div class="input-group">
-                        <label>Vencimiento</label>
-                        <input type="text" placeholder="MM/AA">
-                    </div>
-                    <div class="input-group">
-                        <label>Código (CVV)</label>
-                        <input type="text" placeholder="Ej.: 123">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label>Nombre del titular</label>
-                    <input type="text" placeholder="Como aparece en la tarjeta">
-                </div>
-                <div class="row">
-                    <div class="input-group" style="flex: 0.4;">
-                        <label>Doc.</label>
-                        <select>
-                            <option>DNI</option>
-                            <option>CE</option>
-                        </select>
-                    </div>
-                    <div class="input-group" style="flex: 1;">
-                        <label>Número de documento</label>
-                        <input type="text" placeholder="99999999">
-                    </div>
-                </div>
-                <div class="input-group">
-                    <label>E-mail para recibo</label>
-                    <input type="email" placeholder="ejemplo@email.com">
-                </div>
-
-                <button class="btn-pay">🔒 Pagar S/. 12</button>
-            </div>
-
+        <h3 class="section-title">2. Método de pago</h3>
+        <div class="payment-methods">
+          <button class="btn-method active">💳 Tarjeta</button>
+          <button class="btn-method">📱 Yape</button>
         </div>
 
+        <div id="form-tarjeta">
+          <div class="input-group">
+            <label>Número de tarjeta</label>
+            <input type="text" placeholder="1234 1234 1234 1234" />
+          </div>
+          <div class="row">
+            <div class="input-group">
+              <label>Vencimiento</label>
+              <input type="text" placeholder="MM/AA" />
+            </div>
+            <div class="input-group">
+              <label>Código (CVV)</label>
+              <input type="text" placeholder="Ej.: 123" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Nombre del titular</label>
+            <input type="text" placeholder="Como aparece en la tarjeta" />
+          </div>
+          <div class="row">
+            <div class="input-group" style="flex: 0.4">
+              <label>Doc.</label>
+              <select>
+                <option>DNI</option>
+                <option>CE</option>
+              </select>
+            </div>
+            <div class="input-group" style="flex: 1">
+              <label>Número de documento</label>
+              <input type="text" placeholder="99999999" />
+            </div>
+          </div>
+          <div class="input-group">
+            <label>E-mail para recibo</label>
+            <input type="email" placeholder="ejemplo@email.com" />
+          </div>
+
+          <button class="btn-pay">🔒 Pagar S/. 12</button>
+        </div>
+      </div>
     </div>
-
-</body>
-
+  </body>
 </html>

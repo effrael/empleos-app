@@ -71,6 +71,7 @@ export function CheckoutForm({
       setYapeError("Ingresa un número válido de 9 dígitos");
       return;
     }
+
     if (!otp || otp.length < 6) {
       setYapeError("Ingresa el código OTP de 6 dígitos");
       return;
@@ -89,12 +90,31 @@ export function CheckoutForm({
       );
       const yapeInstance = mpInstance.yape({ otp, phoneNumber });
       const yapeToken = await yapeInstance.create();
+      console.log("[Yape] token generado:", yapeToken);
+      console.log("[Yape] payload enviado:", {
+        plan,
+        metodo: "yape",
+        token: yapeToken.id,
+        phoneNumber,
+      });
 
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, metodo: "yape", token: yapeToken.id }),
+        body: JSON.stringify({
+          plan,
+          metodo: "yape",
+          token: yapeToken.id,
+          phoneNumber,
+        }),
       });
+      if (res.status === 429) {
+        setYapeError(
+          "Demasiados intentos. Espera unos segundos e intenta de nuevo.",
+        );
+        setLoading(false);
+        return;
+      }
       if (res.status === 402) {
         setYapeError(
           "Pago rechazado por Yape. Verifica tu saldo e intenta de nuevo.",
@@ -137,14 +157,14 @@ export function CheckoutForm({
     <div className="space-y-6">
       {/* 1. Plan */}
       <div>
-        <p className="text-sm font-semibold mb-3">1. Elige tu plan</p>
+        <p className="text-md font-semibold mb-3">1. Elige tu plan</p>
         <div className="grid grid-cols-2 gap-3">
           {PLANES.map((p) => (
-            <button
+            <div
               key={p.id}
               onClick={() => setPlan(p.id)}
               className={cn(
-                "relative rounded-xl border p-4 text-left transition-all",
+                "cursor-pointer relative rounded-xl border p-4 text-left transition-all",
                 plan === p.id
                   ? "border-primary bg-primary/5 ring-1 ring-primary"
                   : "border-border hover:border-primary/40",
@@ -166,22 +186,34 @@ export function CheckoutForm({
                   <CheckIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                 )}
               </div>
-              <p className="text-xl font-bold mt-2">S/. {p.precio}</p>
-            </button>
+              <p className="text-xl font-bold mt-2">S/. {p.precio}.00</p>
+              <Button
+                className="w-full mt-2 h-10 cursor-pointer"
+                variant={`${plan === p.id ? "destructive" : "default"}`}
+              >
+                {plan === p.id ? "Seleccionado" : "Seleccionar"}
+              </Button>
+            </div>
           ))}
         </div>
       </div>
 
       {/* 2. Método de pago */}
       <div>
-        <p className="text-sm font-semibold mb-3">2. Método de pago</p>
-        <div className="grid grid-cols-2 gap-3 mb-4">
-          <button
-            onClick={() => setMetodo("tarjeta")}
-            className={cn(
+        <p className="text-md font-semibold mb-3">2. Método de pago</p>
+        <div className="grid grid-cols-2 gap-4">
+          {/* className={cn(
               "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
               metodo === "tarjeta"
                 ? "border-2 border-[#0a1ca5] bg-[#0a1ca5]/5 text-[#0a1ca5]"
+                : "border-border text-muted-foreground hover:border-[#0a1ca5]/40",
+            )} */}
+          <button
+            onClick={() => setMetodo("tarjeta")}
+            className={cn(
+              "flex items-center   text-white justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
+              metodo === "tarjeta"
+                ? "border-2 border-[#0a1ca5] bg-[#0a1ca5] "
                 : "border-border text-muted-foreground hover:border-[#0a1ca5]/40",
             )}
           >
@@ -191,12 +223,12 @@ export function CheckoutForm({
               <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
             )}
           </button>
-          <button
+          <a
             onClick={() => setMetodo("yape")}
             className={cn(
               "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
               metodo === "yape"
-                ? "border-2 border-[#6C2D8A] bg-[#6C2D8A]/5 text-[#6C2D8A]"
+                ? "border-2 border-[#6C2D8A] bg-[#6C2D8A]  text-white"
                 : "border-border text-muted-foreground hover:border-[#6C2D8A]/40",
             )}
           >
@@ -205,27 +237,28 @@ export function CheckoutForm({
             {metodo === "yape" && (
               <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
             )}
-          </button>
+          </a>
         </div>
 
         {/* Formulario de tarjeta */}
         {metodo === "tarjeta" && (
-          <div className="rounded-2xl border-2 border-[#0a1ca5] md:p-2">
+          <div className="rounded-2xl mt-3 border-2  border-[#0a1ca5] pt-4 md:p-2">
             {loading && (
               <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground text-sm">
                 <Loader2Icon className="w-4 h-4 animate-spin" />
                 Procesando pago...
               </div>
             )}
-            <div className={loading ? "hidden" : "w-full"}>
+            <div className={`${loading ? "hidden" : "w-full"} mt-3`}>
               <CardPayment
                 initialization={{
                   amount: planConfig.precio,
                   payer: {
                     email,
-                    ...(dni && {
-                      identification: { type: "DNI", number: dni },
-                    }),
+                    ...(dni &&
+                      dni.length === 8 && {
+                        identification: { type: "DNI", number: dni },
+                      }),
                   },
                 }}
                 customization={{
@@ -241,10 +274,18 @@ export function CheckoutForm({
                 onError={(err) => console.error("[CardPayment error]", err)}
               />
             </div>
+            <div className=" rounded-xl p-4 flex justify-center gap-2 -mt-4">
+              <p className="font-semibold">Powered by</p>
+              <img
+                src="https://vectorseek.com/wp-content/uploads/2023/09/MercadoPago-Logo-Vector.svg-.png"
+                alt=""
+                className="w-[80px] h-auto"
+              />
+            </div>
           </div>
         )}
 
-        {/* Formulario de Yape */}
+        {/* Formulario de Yape
         {metodo === "yape" && (
           <div className="space-y-3 rounded-2xl border-2 border-[#6C2D8A] p-4 md:p-6">
             <Script
@@ -286,7 +327,7 @@ export function CheckoutForm({
               <p className="text-xs text-destructive">{yapeError}</p>
             )}
             <Button
-              className="w-full bg-[#6C2D8A] hover:bg-[#571f72] text-white !py-3 h-12"
+              className={`w-full bg-[#6C2D8A] hover:bg-[#571f72] text-white !py-3 h-12 ${!loading ? "cursor-pointer" : ""}`}
               onClick={handleYape}
               disabled={loading || !mpReady}
             >
@@ -321,7 +362,7 @@ export function CheckoutForm({
               </ul>
             </Card>
           </div>
-        )}
+        ) */}
       </div>
     </div>
   );

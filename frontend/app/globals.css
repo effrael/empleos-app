@@ -149,15 +149,14 @@ body,
   scroll-behavior: smooth;
 }
 
-/* MercadoPago: ocultar campo Documento del titular */
-section:has(input[name="DOCUMENT"]) {
+/* MercadoPago: ocultar campo Documento del titular section:has(input[name="DOCUMENT"]) {
   display: none !important;
 }
-
-/* MercadoPago: botón Pagar full-width y centrado */
+  */
 div[data-testid="submit-wrapper"],
 div[data-testid="submit-button"],
 div[data-testid="submit-button"] button {
   width: 100% !important;
   max-width: 100% !important;
 }
+

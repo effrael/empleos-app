@@ -3,7 +3,7 @@ import logging
 import unicodedata
 from bs4 import BeautifulSoup
 
-from app.scraper.http_client import get_client
+from app.scraper.http_client import fetch
 
 logger = logging.getLogger(__name__)
 
@@ -101,8 +101,7 @@ def _parse_sections(html_content: str) -> list:
 
 
 def fetch_job_detail(url: str) -> dict:
-    client = get_client()
-    resp = client.get(url)
+    resp = fetch(url)
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "lxml")
 

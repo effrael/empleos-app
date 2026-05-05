@@ -22,7 +22,7 @@ lima_tz = pytz.timezone("America/Lima")
 scheduler = BackgroundScheduler(timezone=lima_tz)
 scheduler.add_job(
     ejecutar_cron_diario,
-    trigger=CronTrigger(hour=21, minute=52, timezone=lima_tz),
+    trigger=CronTrigger(hour=8, minute=00, timezone=lima_tz),
     id="cron_diario_empleos",
     replace_existing=True,
 )
@@ -60,11 +60,6 @@ def trigger_cron_manual():
     threading.Thread(target=ejecutar_cron_diario, daemon=True).start()
     return {"status": "Cron iniciado en background"}
 
-@app.get("/cron/debug")
-def debug_cron():
-    from app.db.database import get_paid_users
-    usuarios = get_paid_users()
-    return {"usuarios_activos": [{"email": u["email"], "user_id": str(u["user_id"])} for u in usuarios]}
 
 
 

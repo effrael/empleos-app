@@ -3,7 +3,7 @@ import logging
 from bs4 import BeautifulSoup
 from urllib.parse import urlencode
 
-from app.scraper.http_client import get_client
+from app.scraper.http_client import fetch
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -102,12 +102,11 @@ def _parse_jobs(soup: BeautifulSoup) -> list:
 
 
 def fetch_all_jobs_for_location(query: str, departamento: str) -> list:
-    client = get_client()
     all_jobs = []
 
     url = _build_url(query, departamento, 1)
     logger.info(f"Fetching: {url}")
-    resp = client.get(url)
+    resp = fetch(url)
     resp.raise_for_status()
 
     soup = BeautifulSoup(resp.text, "lxml")
@@ -117,7 +116,7 @@ def fetch_all_jobs_for_location(query: str, departamento: str) -> list:
     for page in range(2, total_pages + 1):
         url = _build_url(query, departamento, page)
         logger.info(f"Fetching: {url}")
-        resp = client.get(url)
+        resp = fetch(url)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "lxml")
         all_jobs.extend(_parse_jobs(soup))

@@ -235,3 +235,33 @@ supabase
 - Si quieres agregar más campos al scraping, editar listing.py, database.py (INSERT) y la tabla en Supabase
 - Si quieres hacer el proceso background, cambiar `app/main.py` para usar `threading.Thread`
 - Todas las queries SQL son parametrizadas (%s), NO hay riesgo de SQL injection
+  - SCRAPER_CONCURRENCY está configurado pero no implementado — el scraping es secuencial
+  - El endpoint /cron/debug expone emails de todos los usuarios activos sin autenticación
+
+##
+
+1. En tu PC — tag y push: docker build -t tu-usuario/empleo-backend:latest .
+   docker login  
+   docker push tu-usuario/empleo-backend:latest
+
+2. En Portainer (VPS) — pull y deploy:
+
+- Containers → Add container
+- Image: tu-usuario/empleo-backend:latest
+- Portainer lo descarga directo de Docker Hub
+
+---
+
+Si la imagen es privada, en Portainer debes agregar las credenciales de Docker  
+ Hub en Registries primero. Si la dejas pública no necesitas nada extra.
+
+## Deploy
+
+1. Build y push (en tu PC): docker build -t efdve/empleo-backend:latest .
+   docker push efdve/empleo-backend:latest
+
+2. Subir empleo-backend.yaml al VPS (con FileZilla/WinSCP a /root/)
+3. Desplegar en el VPS:
+   docker stack deploy -c empleo-backend.yaml empleo-backend
+
+4. Crear el DNS apit.yaagendo.com → 31.97.135.236 en tu proveedor de dominio.

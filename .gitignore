@@ -48,3 +48,6 @@ node_modules
 test.html
 types
 .next
+
+/backend/empleo-v2/Dockerfile
+/backend/empleo-v2/.dockerignore

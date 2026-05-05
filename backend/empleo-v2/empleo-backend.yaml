@@ -1,0 +1,34 @@
+version: "3.7"
+services:
+
+  empleo-backend:
+    image: efdve/empleo-backend:latest
+    networks:
+      - spacenet
+    environment:
+      - DATABASE_URL=postgresql://postgres.kvrqpnlkiymtwhojmevl:EfraelSpace123456@aws-1-us-east-1.pooler.supabase.com:6543/postgres
+      - SUPABASE_URL=https://kvrqpnlkiymtwhojmevl.supabase.co
+      - SUPABASE_ANON_KEY=sb_publishable_aY4kq7hZvSegZIwTALsxxQ_eoez2JPb
+      - AI_MODEL=gpt-4.1-nano
+      - GPT_API_KEY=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
+      - SCRAPER_CONCURRENCY=5
+      - SCRAPER_TIMEOUT=30
+      - LOG_LEVEL=INFO
+      - N8N_WEBHOOK_URL=https://enewebhook.yaagendo.com/webhook/ab937632-c465-4e8c-8e11-bc8a968a69f1
+      - ALLOWED_ORIGINS=https://trabajape.com,https://www.trabajape.com,http://localhost:3000,https://www.app.trabajape.com
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.empleo-backend.rule=Host(`apit.yaagendo.com`)"
+        - "traefik.http.routers.empleo-backend.entrypoints=websecure"
+        - "traefik.http.routers.empleo-backend.tls.certresolver=letsencryptresolver"
+        - "traefik.http.services.empleo-backend.loadbalancer.server.port=8000"
+
+networks:
+  spacenet:
+    external: true
+    name: spacenet

@@ -111,7 +111,7 @@ export function SectionCards({
                 <Button
                   asChild
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   className="shrink-0 gap-1.5"
                 >
                   <Link href={`for-you/jobs/${job.detalle_id}`}>

@@ -122,6 +122,14 @@ export async function POST(req: NextRequest) {
       // @ts-ignore
       if (errObj.error) console.error("[checkout/tarjeta] error detail:", JSON.stringify(errObj.error, null, 2))
       const msg = err instanceof Error ? err.message : "Error al procesar el pago"
+      await supabaseAdmin.from("payment_attempts").insert({
+        user_id: user.id,
+        metodo: "tarjeta",
+        plan,
+        monto: config.monto,
+        status: "error",
+        error_detail: msg,
+      })
       if (msg === "local_rate_limited") {
         return NextResponse.json({ error: "rate_limited" }, { status: 429 })
       }
@@ -129,6 +137,14 @@ export async function POST(req: NextRequest) {
     }
 
     if (result.status === "cancelled") {
+      await supabaseAdmin.from("payment_attempts").insert({
+        user_id: user.id,
+        metodo: "tarjeta",
+        plan,
+        monto: config.monto,
+        status: "rejected",
+        error_detail: result.status,
+      })
       return NextResponse.json({ error: "Suscripción rechazada", detail: result.status }, { status: 402 })
     }
 
@@ -166,7 +182,10 @@ export async function POST(req: NextRequest) {
         description: config.label,
         installments: 1,
         payment_method_id: "yape",
-        payer: { email: user.email },
+        payer: {
+          email: user.email,
+          phone: { number: body.phoneNumber },
+        },
       }
       console.log("[checkout/yape] enviando a MP:", JSON.stringify(paymentBody))
       result = await payment.create({
@@ -176,6 +195,14 @@ export async function POST(req: NextRequest) {
     } catch (err: unknown) {
       console.error("[checkout/yape] MP error:", JSON.stringify(err, null, 2))
       const msg = err instanceof Error ? err.message : "Error al crear pago Yape"
+      await supabaseAdmin.from("payment_attempts").insert({
+        user_id: user.id,
+        metodo: "yape",
+        plan,
+        monto: config.monto,
+        status: "error",
+        error_detail: msg,
+      })
       if (msg === "local_rate_limited") {
         return NextResponse.json({ error: "rate_limited" }, { status: 429 })
       }
@@ -184,6 +211,14 @@ export async function POST(req: NextRequest) {
 
     if (result.status === "rejected") {
       console.error("[checkout/yape] respuesta completa MP:", JSON.stringify(result, null, 2))
+      await supabaseAdmin.from("payment_attempts").insert({
+        user_id: user.id,
+        metodo: "yape",
+        plan,
+        monto: config.monto,
+        status: "rejected",
+        error_detail: result.status_detail ?? result.status,
+      })
       return NextResponse.json({ error: "Pago rechazado por Yape", detail: result.status_detail }, { status: 402 })
     }
 

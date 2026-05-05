@@ -50,6 +50,7 @@ export function CheckoutForm({
   const [metodo, setMetodo] = useState<Metodo>("tarjeta");
   const [loading, setLoading] = useState(false);
   const [yapeError, setYapeError] = useState("");
+  const [cardError, setCardError] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");
   const [mpReady, setMpReady] = useState(false);
@@ -138,17 +139,37 @@ export function CheckoutForm({
       JSON.stringify(formData, null, 2),
     );
     setLoading(true);
+    setCardError("");
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ plan, metodo: "tarjeta", ...formData }),
       });
-      if (!res.ok) throw new Error();
+      if (res.status === 402) {
+        setCardError(
+          "Tu tarjeta fue rechazada. Verifica los datos o intenta con otra tarjeta.",
+        );
+        setLoading(false);
+        return;
+      }
+      if (res.status === 429) {
+        setCardError(
+          "Demasiados intentos. Espera unos segundos e intenta de nuevo.",
+        );
+        setLoading(false);
+        return;
+      }
+      if (!res.ok) {
+        setCardError("Ocurrió un error al procesar el pago. Intenta de nuevo.");
+        setLoading(false);
+        return;
+      }
       const { redirectUrl } = await res.json();
       router.refresh();
       router.push(redirectUrl);
     } catch {
+      setCardError("Ocurrió un error inesperado. Intenta de nuevo.");
       setLoading(false);
     }
   };
@@ -157,7 +178,7 @@ export function CheckoutForm({
     <div className="space-y-6">
       {/* 1. Plan */}
       <div>
-        <p className="text-md font-semibold mb-3">1. Elige tu plan</p>
+        <p className="text-xl font-semibold mb-3">1. Elige tu plan</p>
         <div className="grid grid-cols-2 gap-3">
           {PLANES.map((p) => (
             <div
@@ -183,7 +204,7 @@ export function CheckoutForm({
                   </p>
                 </div>
                 {plan === p.id && (
-                  <CheckIcon className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                  <CheckIcon className="w-5 h-5 bg-green-600 text-white rounded-full p-1 shrink-0 mt-0.5" />
                 )}
               </div>
               <p className="text-xl font-bold mt-2">S/. {p.precio}.00</p>
@@ -200,7 +221,7 @@ export function CheckoutForm({
 
       {/* 2. Método de pago */}
       <div>
-        <p className="text-md font-semibold mb-3">2. Método de pago</p>
+        <p className="text-xl font-semibold mb-3">2. Método de pago</p>
         <div className="grid grid-cols-2 gap-4">
           {/* className={cn(
               "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
@@ -223,6 +244,21 @@ export function CheckoutForm({
               <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
             )}
           </button>
+          {/* Yape via WhatsApp (temporal hasta habilitar Yape en MP) */}
+          <a
+            href="https://wa.link/en5ejp"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all border-[#6C2D8A] text-[#6C2D8A] hover:bg-[#6C2D8A] hover:text-white"
+          >
+            <img
+              src="https://www.yape.com.pe/images/logo-yape_positive.png"
+              alt="Logo yape"
+              className="w-[20px]"
+            />
+            Yape
+          </a>
+          {/* Yape nativo MP — oculto hasta habilitar en cuenta de producción
           <a
             onClick={() => setMetodo("yape")}
             className={cn(
@@ -238,6 +274,7 @@ export function CheckoutForm({
               <ChevronDownIcon className="w-3.5 h-3.5 ml-auto" />
             )}
           </a>
+          */}
         </div>
 
         {/* Formulario de tarjeta */}
@@ -274,7 +311,12 @@ export function CheckoutForm({
                 onError={(err) => console.error("[CardPayment error]", err)}
               />
             </div>
-            <div className=" rounded-xl p-4 flex justify-center gap-2 -mt-4">
+            {cardError && (
+              <p className="text-xs text-center bg-primary rounded-lg text-white py-2 px-4 mx-4">
+                {cardError}
+              </p>
+            )}
+            <div className=" rounded-xl p-4 flex justify-center gap-2 ">
               <p className="font-semibold">Powered by</p>
               <img
                 src="https://vectorseek.com/wp-content/uploads/2023/09/MercadoPago-Logo-Vector.svg-.png"
@@ -285,8 +327,7 @@ export function CheckoutForm({
           </div>
         )}
 
-        {/* Formulario de Yape
-        {metodo === "yape" && (
+        {/*metodo === "yape" && (
           <div className="space-y-3 rounded-2xl border-2 border-[#6C2D8A] p-4 md:p-6">
             <Script
               src="https://sdk.mercadopago.com/js/v2"
@@ -362,7 +403,7 @@ export function CheckoutForm({
               </ul>
             </Card>
           </div>
-        ) */}
+        )*/}
       </div>
     </div>
   );

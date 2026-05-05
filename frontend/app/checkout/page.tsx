@@ -24,8 +24,13 @@ export default async function CheckoutPage() {
       <div className="w-full">
         <div className="overflow-hidden py-0">
           <div className="grid lg:grid-cols-2">
-            {/* ── Columna izquierda: resumen ── */}
-            <div className="bg-muted/30 border-b lg:border-b-0 lg:border-r p-8 flex flex-col gap-2">
+            {/* ── Formulario de pago — primero en móvil, segundo en desktop ── */}
+            <div className="p-4 md:p-8 md:shadow-lg order-1 lg:order-2">
+              <CheckoutForm email={email} dni="123456789" />
+            </div>
+
+            {/* ── Beneficios — segundo en móvil, primero en desktop ── */}
+            <div className="bg-muted/30 border-t lg:border-t-0 lg:border-r p-8 flex flex-col gap-2 order-2 lg:order-1">
               <div>
                 <h1 className="text-xl font-bold tracking-tight">
                   Tu perfil está listo
@@ -45,12 +50,6 @@ export default async function CheckoutPage() {
                   </li>
                 ))}
               </ul>
-              {/* Trust badge */}
-            </div>
-
-            {/* ── Columna derecha: formulario de pago ── */}
-            <div className="p-8">
-              <CheckoutForm email={email} dni="123456789" />
             </div>
           </div>
         </div>

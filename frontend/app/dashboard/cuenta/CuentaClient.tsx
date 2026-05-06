@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useTransition } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -16,7 +15,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { DepartamentosSelect, type OpcionSelect } from "@/components/departamentos-select";
+import {
+  DepartamentosSelect,
+  type OpcionSelect,
+} from "@/components/departamentos-select";
 import {
   UserIcon,
   BriefcaseIcon,
@@ -141,12 +143,19 @@ export function CuentaClient({
   };
 
   const handleCancelSubscription = async () => {
-    if (!confirm("¿Estás seguro? Tu acceso continuará hasta el fin del período pagado.")) return;
+    if (
+      !confirm(
+        "¿Estás seguro? Tu acceso continuará hasta el fin del período pagado.",
+      )
+    )
+      return;
     setCancelling(true);
     try {
       const res = await fetch("/api/subscriptions/cancel", { method: "POST" });
       if (res.ok) {
-        toast.success("Suscripción cancelada. Tu acceso continúa hasta que venza.");
+        toast.success(
+          "Suscripción cancelada. Tu acceso continúa hasta que venza.",
+        );
         window.location.reload();
       } else {
         toast.error("No se pudo cancelar la suscripción");
@@ -269,7 +278,9 @@ export function CuentaClient({
                     ) : (
                       <p className="text-sm text-slate-700">
                         {carreras.find((c) => c.value === carrera)?.label || (
-                          <span className="text-muted-foreground italic">Sin completar</span>
+                          <span className="text-muted-foreground italic">
+                            Sin completar
+                          </span>
                         )}
                       </p>
                     )}
@@ -279,7 +290,10 @@ export function CuentaClient({
                       Nivel de estudios
                     </Label>
                     {editing ? (
-                      <Select value={nivelEstudios} onValueChange={setNivelEstudios}>
+                      <Select
+                        value={nivelEstudios}
+                        onValueChange={setNivelEstudios}
+                      >
                         <SelectTrigger className="h-8 text-sm">
                           <SelectValue placeholder="Selecciona tu nivel" />
                         </SelectTrigger>
@@ -293,8 +307,11 @@ export function CuentaClient({
                       </Select>
                     ) : (
                       <p className="text-sm text-slate-700">
-                        {niveles.find((n) => n.value === nivelEstudios)?.label || (
-                          <span className="text-muted-foreground italic">Sin completar</span>
+                        {niveles.find((n) => n.value === nivelEstudios)
+                          ?.label || (
+                          <span className="text-muted-foreground italic">
+                            Sin completar
+                          </span>
                         )}
                       </p>
                     )}
@@ -314,10 +331,16 @@ export function CuentaClient({
                     />
                   ) : (
                     <p className="text-sm text-slate-700">
-                      {ubicacion.length > 0
-                        ? departamentos.filter((d) => ubicacion.includes(d.value)).map((d) => d.label).join(", ")
-                        : <span className="text-muted-foreground italic">Sin completar</span>
-                      }
+                      {ubicacion.length > 0 ? (
+                        departamentos
+                          .filter((d) => ubicacion.includes(d.value))
+                          .map((d) => d.label)
+                          .join(", ")
+                      ) : (
+                        <span className="text-muted-foreground italic">
+                          Sin completar
+                        </span>
+                      )}
                     </p>
                   )}
                 </div>
@@ -528,7 +551,9 @@ export function CuentaClient({
               {subscription ? (
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-muted-foreground">Estado</span>
+                    <span className="text-sm text-muted-foreground">
+                      Estado
+                    </span>
                     <SubscriptionBadge estado={subscription.estado} />
                   </div>
                   <div className="flex items-center justify-between">
@@ -537,15 +562,19 @@ export function CuentaClient({
                       {subscription.tipo === "mensual"
                         ? "Mensual"
                         : subscription.tipo === "trimestral"
-                        ? "Trimestral (3 meses)"
-                        : subscription.tipo}
+                          ? "Trimestral (3 meses)"
+                          : subscription.tipo}
                     </span>
                   </div>
-                  {!!(subscription as unknown as Record<string, unknown>).metodo_pago && (
+                  {!!(subscription as unknown as Record<string, unknown>)
+                    .metodo_pago && (
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Método</span>
+                      <span className="text-sm text-muted-foreground">
+                        Método
+                      </span>
                       <span className="text-sm font-medium text-slate-700">
-                        {(subscription as unknown as Record<string, unknown>).metodo_pago === "tarjeta"
+                        {(subscription as unknown as Record<string, unknown>)
+                          .metodo_pago === "tarjeta"
                           ? "Tarjeta (automático)"
                           : "Yape / Plin"}
                       </span>
@@ -553,7 +582,9 @@ export function CuentaClient({
                   )}
                   {subscription.monto && (
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-muted-foreground">Monto</span>
+                      <span className="text-sm text-muted-foreground">
+                        Monto
+                      </span>
                       <span className="text-sm font-medium text-slate-700">
                         {subscription.moneda ?? "PEN"} {subscription.monto}
                       </span>
@@ -566,7 +597,9 @@ export function CuentaClient({
                         Desde
                       </span>
                       <span className="text-sm text-slate-700">
-                        {new Date(subscription.fecha_inicio).toLocaleDateString("es-PE")}
+                        {new Date(subscription.fecha_inicio).toLocaleDateString(
+                          "es-PE",
+                        )}
                       </span>
                     </div>
                   )}
@@ -574,10 +607,14 @@ export function CuentaClient({
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground flex items-center gap-1">
                         <CalendarIcon className="w-3 h-3" />
-                        {subscription.estado === "cancelado" ? "Acceso hasta" : "Próximo cobro"}
+                        {subscription.estado === "cancelado"
+                          ? "Acceso hasta"
+                          : "Próximo cobro"}
                       </span>
                       <span className="text-sm text-slate-700">
-                        {new Date(subscription.fecha_expiracion).toLocaleDateString("es-PE")}
+                        {new Date(
+                          subscription.fecha_expiracion,
+                        ).toLocaleDateString("es-PE")}
                       </span>
                     </div>
                   )}
@@ -590,14 +627,17 @@ export function CuentaClient({
                         onClick={handleCancelSubscription}
                         disabled={cancelling}
                       >
-                        {cancelling && <Loader2Icon className="w-3 h-3 mr-1.5 animate-spin" />}
+                        {cancelling && (
+                          <Loader2Icon className="w-3 h-3 mr-1.5 animate-spin" />
+                        )}
                         Cancelar suscripción
                       </Button>
                     </div>
                   )}
                   {subscription.estado === "cancelado" && (
                     <p className="text-xs text-orange-600 pt-1">
-                      Tu suscripción fue cancelada. El acceso continúa hasta la fecha indicada.
+                      Tu suscripción fue cancelada. El acceso continúa hasta la
+                      fecha indicada.
                     </p>
                   )}
                 </div>

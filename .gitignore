@@ -47,6 +47,8 @@
 node_modules
 test.html
 types
+!frontend/types/
+!frontend/types/**
 .next
 
 /backend/empleo-v2/Dockerfile

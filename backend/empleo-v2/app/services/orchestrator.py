@@ -35,8 +35,10 @@ def procesar_empleo_personalizado(authorization: str) -> dict:
 
     for code in perfil["ubicacion_codes"]:
         try:
-            jobs = fetch_all_jobs_for_location(perfil["query_carrera"], code)
+            code = str(code).strip()
+            jobs = fetch_all_jobs_for_location(perfil["query_carrera"], code, label=code)
             new_jobs = [j for j in jobs if j["url"] not in existing_urls]
+            logger.info(f"[dep={code}] nuevos: {len(new_jobs)} / {len(jobs)} scrapeados")
             if new_jobs:
                 inserted = db.insert_jobs_batch(new_jobs, user_id)
                 existing_urls.update(j["url"] for j in new_jobs)
@@ -128,8 +130,10 @@ def procesar_usuario_cron(user_id: str, email: str, nombre: str) -> None:
 
     for code in perfil["ubicacion_codes"]:
         try:
-            jobs = fetch_all_jobs_for_location(perfil["query_carrera"], code)
+            code = str(code).strip()
+            jobs = fetch_all_jobs_for_location(perfil["query_carrera"], code, label=code)
             new_jobs = [j for j in jobs if j["url"] not in existing_urls]
+            logger.info(f"[CRON][dep={code}] nuevos: {len(new_jobs)} / {len(jobs)} scrapeados")
             if new_jobs:
                 db.insert_jobs_batch(new_jobs, user_id)
                 existing_urls.update(j["url"] for j in new_jobs)

@@ -9,11 +9,11 @@ type Job = {
   id: string;
   titulo: string;
   entidad: string;
-  ubicacion: string;
-  sueldo: string;
-  remuneracion: string;
-  logo: string;
-  fecha_limite: string;
+  ubicacion: string | null;
+  sueldo: string | null;
+  remuneracion: string | null;
+  logo: string | null;
+  fecha_limite: string | null;
   detalle_id: string;
 };
 

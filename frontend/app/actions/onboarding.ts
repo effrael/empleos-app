@@ -31,12 +31,12 @@ export async function saveOnboardingData(data: OnboardingData) {
       user_id: user.id,
       carrera: data.carrera,
       nivel_estudios: data.nivelEstudios,
-      exp_publica: data.expPublica,
-      exp_privada: data.expPrivada,
+      exp_publica: data.expPublica as never,
+      exp_privada: data.expPrivada as never,
       resumen: data.resumen,
       ubicacion: data.ubicacion,
       updated_at: new Date().toISOString(),
-    },
+    } as never,
     { onConflict: "user_id" }
   )
 

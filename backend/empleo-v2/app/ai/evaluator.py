@@ -2,7 +2,6 @@ import json
 import re
 import logging
 from openai import OpenAI
-
 from app.config import settings
 
 logger = logging.getLogger(__name__)

@@ -21,14 +21,12 @@ import type { User } from "@supabase/supabase-js";
 import {
   EllipsisVerticalIcon,
   CircleUserRoundIcon,
-  CreditCardIcon,
-  BellIcon,
   LogOutIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-export function NavUser({ user }: User) {
+export function NavUser({ user }: { user: User }) {
   const { isMobile } = useSidebar();
   const router = useRouter();
   console.log("user: ", user);
@@ -50,7 +48,7 @@ export function NavUser({ user }: User) {
               <Avatar className="h-8 w-8 rounded-lg grayscale">
                 <AvatarImage
                   src={user.user_metadata.avatar_url}
-                  alt={user.name}
+                  alt={user.user_metadata.full_name}
                 />
                 <AvatarFallback className="rounded-lg">CN</AvatarFallback>
               </Avatar>
@@ -76,12 +74,14 @@ export function NavUser({ user }: User) {
                 <Avatar className="h-8 w-8 rounded-lg">
                   <AvatarImage
                     src={user.user_metadata.avatar_url}
-                    alt={user.name}
+                    alt={user.user_metadata.full_name}
                   />
                   <AvatarFallback className="rounded-lg">CN</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">{user.name}</span>
+                  <span className="truncate font-medium">
+                    {user.user_metadata.full_name}
+                  </span>
                   <span className="truncate text-xs text-muted-foreground">
                     {user.email}
                   </span>

@@ -133,7 +133,7 @@ export function CheckoutForm({
   };
 
   // ── Tarjeta ────────────────────────────────────────────────────────────────
-  const onSubmitCard = async (formData: Record<string, unknown>) => {
+  const onSubmitCard = async (formData: unknown) => {
     console.log(
       "[CardPayment] formData recibido:",
       JSON.stringify(formData, null, 2),
@@ -144,7 +144,7 @@ export function CheckoutForm({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, metodo: "tarjeta", ...formData }),
+        body: JSON.stringify({ plan, metodo: "tarjeta", ...(formData as Record<string, unknown>) }),
       });
       if (res.status === 402) {
         setCardError(

@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { DepartamentosSelect } from "@/components/departamentos-select";
+import { DepartamentosSelect, type OpcionSelect } from "@/components/departamentos-select";
 import {
   GraduationCap,
   Building2,

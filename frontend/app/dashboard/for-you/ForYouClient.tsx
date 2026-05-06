@@ -7,7 +7,7 @@ import { createSupabaseBrowserClient } from "@/lib/client";
 import { BriefcaseIcon } from "lucide-react";
 import { toast } from "sonner";
 import { toggleFavorite } from "@/app/actions/favorites";
-import type { Database } from "@/types/database";
+import type { Database } from "@/types/supabase";
 
 type Filtro = "todos" | "hoy" | "semana" | "mes";
 
@@ -63,11 +63,11 @@ type Job = {
   id: string;
   titulo: string;
   entidad: string;
-  ubicacion: string;
-  sueldo: string;
-  remuneracion: string;
-  logo: string;
-  fecha_limite: string;
+  ubicacion: string | null;
+  sueldo: string | null;
+  remuneracion: string | null;
+  logo: string | null;
+  fecha_limite: string | null;
   detalle_id: string;
 };
 

@@ -171,7 +171,7 @@ export default async function JobPage({ params }: Props) {
     redirect("/jobs");
   };
 
-  const secciones: Seccion[] = job.requisitos ?? [];
+  const secciones: Seccion[] = (job.requisitos as unknown as Seccion[]) ?? [];
 
   const fechaLimite = new Date(
     job.fecha_limite + "T00:00:00",

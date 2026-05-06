@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { createSupabaseBrowserClient } from "@/lib/client";
 import { useSearchParams } from "next/navigation";
 import { LoginComponent } from "@/components/form/login";
@@ -29,7 +29,7 @@ const slides = [
   },
 ];
 
-export default function LoginPage() {
+function LoginPageInner() {
   const supabase = createSupabaseBrowserClient();
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "/dashboard";
@@ -152,5 +152,13 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginPageInner />
+    </Suspense>
   );
 }

@@ -28,7 +28,7 @@ import {
   CalendarIcon,
   Loader2Icon,
 } from "lucide-react";
-import type { Database } from "@/types/database";
+import type { Database } from "@/types/supabase";
 
 type Onboarding = Database["public"]["Tables"]["user_onboarding"]["Row"] | null;
 type Subscription = Database["public"]["Tables"]["subscriptions"]["Row"] | null;
@@ -541,11 +541,11 @@ export function CuentaClient({
                         : subscription.tipo}
                     </span>
                   </div>
-                  {(subscription as Record<string, unknown>).metodo_pago && (
+                  {!!(subscription as unknown as Record<string, unknown>).metodo_pago && (
                     <div className="flex items-center justify-between">
                       <span className="text-sm text-muted-foreground">Método</span>
                       <span className="text-sm font-medium text-slate-700">
-                        {(subscription as Record<string, unknown>).metodo_pago === "tarjeta"
+                        {(subscription as unknown as Record<string, unknown>).metodo_pago === "tarjeta"
                           ? "Tarjeta (automático)"
                           : "Yape / Plin"}
                       </span>

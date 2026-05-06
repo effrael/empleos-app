@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
 
     if (paymentData.status === "approved") {
       // Buscar suscripción por mp_subscription_id desde el metadata del pago
-      const preapprovalId = (paymentData as Record<string, unknown>).preapproval_id as string | undefined
+      const preapprovalId = (paymentData as unknown as Record<string, unknown>).preapproval_id as string | undefined
       if (!preapprovalId) return NextResponse.json({ ok: true })
 
       const { data: sub } = await supabaseAdmin

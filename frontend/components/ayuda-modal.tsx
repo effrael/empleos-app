@@ -26,7 +26,7 @@ export function AyudaModal({ user }: { user: User }) {
 
     const supabase = createSupabaseBrowserClient();
     await supabase.from("sugerencias").insert({
-      email: user.email,
+      email: user.email ?? "",
       mensaje: mensaje.trim(),
     });
 

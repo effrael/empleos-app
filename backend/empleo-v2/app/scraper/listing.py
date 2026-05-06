@@ -10,9 +10,7 @@ logger = logging.getLogger(__name__)
 
 
 def _build_url(query: str, departamento: str, page: int = 1) -> str:
-    params = {"q": query, "dep": departamento, "sort": "1-id"}
-    if page > 1:
-        params["page"] = page
+    params = {"page": page, "sort": "1-id", "q": query, "dep": departamento}
     return f"{settings.scraper_base_url}/buscar-empleo.php?{urlencode(params)}"
 
 
@@ -101,25 +99,29 @@ def _parse_jobs(soup: BeautifulSoup) -> list:
     return results
 
 
-def fetch_all_jobs_for_location(query: str, departamento: str) -> list:
+def fetch_all_jobs_for_location(query: str, departamento: str, label: str = "") -> list:
     all_jobs = []
+    dep_label = label or departamento
 
     url = _build_url(query, departamento, 1)
-    logger.info(f"Fetching: {url}")
     resp = fetch(url)
     resp.raise_for_status()
 
     soup = BeautifulSoup(resp.text, "lxml")
-    all_jobs.extend(_parse_jobs(soup))
+    jobs_p1 = _parse_jobs(soup)
+    all_jobs.extend(jobs_p1)
     total_pages = _parse_total_pages(soup)
+
+    logger.info(f"[dep={dep_label}] {total_pages} página(s) — página 1: {len(jobs_p1)} trabajos")
 
     for page in range(2, total_pages + 1):
         url = _build_url(query, departamento, page)
-        logger.info(f"Fetching: {url}")
         resp = fetch(url)
         resp.raise_for_status()
         soup = BeautifulSoup(resp.text, "lxml")
-        all_jobs.extend(_parse_jobs(soup))
+        jobs_page = _parse_jobs(soup)
+        all_jobs.extend(jobs_page)
+        logger.info(f"[dep={dep_label}] página {page}: {len(jobs_page)} trabajos")
 
-    logger.info(f"Departamento {departamento}: {len(all_jobs)} trabajos en {total_pages} página(s)")
+    logger.info(f"[dep={dep_label}] TOTAL: {len(all_jobs)} trabajos en {total_pages} página(s)")
     return all_jobs

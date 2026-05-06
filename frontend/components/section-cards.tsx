@@ -15,9 +15,9 @@ type Job = {
   id: string;
   titulo: string;
   entidad: string;
-  remuneracion: string;
-  logo: string;
-  fecha_limite: string;
+  remuneracion: string | null;
+  logo: string | null;
+  fecha_limite: string | null;
   detalle_id: string;
 };
 

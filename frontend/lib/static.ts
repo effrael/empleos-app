@@ -4,7 +4,7 @@ export const CARRERAS = [
   { value: "86", label: "ARCHIVO" },
   { value: "52", label: "ARQUEOLOGÍA" },
   { value: "34", label: "ARQUITECTURA" },
-  { value: "88", label: "BIBLIOTECOLOGÍA" } 
+  { value: "88", label: "BIBLIOTECOLOGÍA" } ,
   { value: "55", label: "BIOLOGÍA" },
   { value: "123", label: "CHOFER - CONDUCTOR" },
   { value: "135", label: "CIENCIAS MILITARES" },

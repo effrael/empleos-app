@@ -240,14 +240,14 @@ supabase
 
 ##
 
-1. En tu PC — tag y push: docker build -t tu-usuario/empleo-backend:latest .
+1. En tu PC — tag y push: docker build -t efdve/empleo-backend:latest .
    docker login  
-   docker push tu-usuario/empleo-backend:latest
+   docker push efdve/empleo-backend:latest
 
 2. En Portainer (VPS) — pull y deploy:
 
 - Containers → Add container
-- Image: tu-usuario/empleo-backend:latest
+- Image: efdve/empleo-backend:latest
 - Portainer lo descarga directo de Docker Hub
 
 ---
@@ -262,6 +262,12 @@ Si la imagen es privada, en Portainer debes agregar las credenciales de Docker
 
 2. Subir empleo-backend.yaml al VPS (con FileZilla/WinSCP a /root/)
 3. Desplegar en el VPS:
-   docker stack deploy -c empleo-backend.yaml empleo-backend
+   docker service update --image efdve/empleo-backend:latest --force empleo-backend_empleo-backend
 
 4. Crear el DNS apit.yaagendo.com → 31.97.135.236 en tu proveedor de dominio.
+
+## Logs en vps:
+
+docker service logs empleo-backend_empleo-backend --tail 50
+O para seguirlos en tiempo real:  
+docker service logs empleo-backend_empleo-backend --follow

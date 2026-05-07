@@ -82,7 +82,7 @@ export function SectionCards({
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-8 w-8 cursor-pointer"
                     title={isSaved ? "Quitar de guardados" : "Guardar"}
                     onClick={() => onToggleSave(job.detalle_id)}
                   >

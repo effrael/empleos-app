@@ -126,6 +126,14 @@ export function CuentaClient({
   const handleSave = () => {
     startTransition(async () => {
       try {
+        console.log("[handleSave] Guardando perfil...", {
+          carrera,
+          nivelEstudios,
+          resumen,
+          ubicacion,
+          expPublica,
+          expPrivada,
+        });
         await updateProfile({
           carrera,
           nivelEstudios,
@@ -134,9 +142,11 @@ export function CuentaClient({
           expPublica,
           expPrivada,
         });
+        console.log("[handleSave] Perfil guardado correctamente");
         toast.success("Perfil actualizado");
         setEditing(false);
-      } catch {
+      } catch (err) {
+        console.error("[handleSave] Error al guardar:", err);
         toast.error("Error al guardar");
       }
     });
@@ -187,13 +197,34 @@ export function CuentaClient({
 
   return (
     <>
+      {editing && (
+        <div className="sm:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 px-4 py-3 flex gap-3 shadow-lg">
+          <Button
+            variant="outline"
+            className="flex-1 gap-1.5 cursor-pointer"
+            onClick={handleCancel}
+            disabled={isPending}
+          >
+            <XIcon className="w-3.5 h-3.5" />
+            Cancelar
+          </Button>
+          <Button
+            className="flex-1 gap-1.5 cursor-pointer"
+            onClick={handleSave}
+            disabled={isPending}
+          >
+            <CheckIcon className="w-3.5 h-3.5" />
+            {isPending ? "Guardando..." : "Guardar"}
+          </Button>
+        </div>
+      )}
       <div className="px-4 lg:px-6 space-y-4">
         <div className="grid grid-cols-1 md:grid-cols-2 w-full gap-4">
           <div className="col-span-1 ">
             {/* Perfil de autenticación */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-5 mb-4">
               <div className="flex items-center gap-2 bg-primary -mx-5 -mt-5 px-5 py-3 rounded-t-xl mb-4">
-                <UserIcon className="w-4 h-4 text-primary-foreground" />
+                <UserIcon className="w-4 h-4 text-primary-foreground  font-black" />
                 <h2 className="text-sm font-semibold text-primary-foreground">
                   Mi cuenta
                 </h2>
@@ -225,18 +256,18 @@ export function CuentaClient({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-1.5 h-8 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
+                    className="gap-1.5 h-8 cursor-pointer text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
                     onClick={() => setEditing(true)}
                   >
                     <PencilIcon className="w-3.5 h-3.5" />
                     Editar
                   </Button>
                 ) : (
-                  <div className="flex gap-2">
+                  <div className="hidden sm:flex gap-2">
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="gap-1.5 h-8 text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
+                      className="gap-1.5 h-8 cursor-pointer text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
                       onClick={handleCancel}
                       disabled={isPending}
                     >
@@ -245,7 +276,7 @@ export function CuentaClient({
                     </Button>
                     <Button
                       size="sm"
-                      className="gap-1.5 h-8 bg-white text-primary hover:bg-white/90"
+                      className="gap-1.5 h-8 cursor-pointer bg-white text-primary hover:bg-white/90"
                       onClick={handleSave}
                       disabled={isPending}
                     >
@@ -264,12 +295,16 @@ export function CuentaClient({
                     </Label>
                     {editing ? (
                       <Select value={carrera} onValueChange={setCarrera}>
-                        <SelectTrigger className="h-8 text-sm">
+                        <SelectTrigger className="h-8 text-sm w-full">
                           <SelectValue placeholder="Selecciona tu carrera" />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="w-full">
                           {carreras.map((c) => (
-                            <SelectItem key={c.value} value={c.value}>
+                            <SelectItem
+                              key={c.value}
+                              value={c.value}
+                              className="w-full"
+                            >
                               {c.label}
                             </SelectItem>
                           ))}
@@ -294,8 +329,11 @@ export function CuentaClient({
                         value={nivelEstudios}
                         onValueChange={setNivelEstudios}
                       >
-                        <SelectTrigger className="h-8 text-sm">
-                          <SelectValue placeholder="Selecciona tu nivel" />
+                        <SelectTrigger className="h-8 text-sm w-full">
+                          <SelectValue
+                            placeholder="Selecciona tu nivel"
+                            className="w-full"
+                          />
                         </SelectTrigger>
                         <SelectContent>
                           {niveles.map((n) => (

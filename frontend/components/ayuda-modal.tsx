@@ -43,16 +43,16 @@ export function AyudaModal({ user }: { user: User }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <SidebarMenuItem>
-          <SidebarMenuButton>
+          <SidebarMenuButton className="cursor-pointer">
             <CircleHelpIcon />
             <span>Ayuda</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SheetTrigger>
       <SheetContent side="left" className="p-6">
-        <SheetHeader className="text-left">
+        <SheetHeader className="text-left px-0">
           <SheetTitle>¿En qué podemos mejorar?</SheetTitle>
-          <SheetDescription>
+          <SheetDescription className="px-0">
             Envíanos tus sugerencias o reporta un problema. Te respondemos
             pronto.
           </SheetDescription>

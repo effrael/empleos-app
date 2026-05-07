@@ -20,11 +20,11 @@ export function LoginComponent() {
         className="absolute inset-0 opacity-[0.03]"
         style={{
           backgroundImage: `linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)`,
-          backgroundSize: "40px 40px",
+          backgroundSize: "10px 10px",
         }}
       />
 
-      <Card className="w-full max-w-sm space-y-4 relative z-10 p-6">
+      <Card className="w-full max-w-sm space-y-4 relative z-10 py-12 px-10  shadow-xl">
         {/* Logo */}
         <div className="flex flex-col items-center gap-1 text-center">
           <div className="flex items-center justify-center gap-2 mb-4">
@@ -32,10 +32,8 @@ export function LoginComponent() {
               <img src="https://trabajape.com/logo.svg" alt="logo" />
             </div>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Inicie sesión en su cuenta
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
+          <h1 className="text-xl font-bold">Inicie sesión en su cuenta</h1>
+          <p className="text-cxs text-muted-foreground mt-1">
             Accede a las mejores convocatorias del Estado peruano
           </p>
         </div>
@@ -71,7 +69,7 @@ export function LoginComponent() {
           Continuar con Google
         </Button>
 
-        <p className="text-center text-xs text-muted-foreground">
+        {/**<p className="text-center text-xs text-muted-foreground">
           Al continuar, aceptas nuestros{" "}
           <span className="underline underline-offset-2 cursor-pointer hover:text-foreground transition-colors">
             Términos de uso
@@ -80,7 +78,7 @@ export function LoginComponent() {
           <span className="underline underline-offset-2 cursor-pointer hover:text-foreground transition-colors">
             Política de privacidad
           </span>
-        </p>
+        </p> */}
       </Card>
     </div>
   );

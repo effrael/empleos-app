@@ -281,7 +281,7 @@ export function ForYouClient({
               <button
                 key={key}
                 onClick={() => setFiltro(key)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                   active
                     ? "bg-primary text-primary-foreground border-primary"
                     : "bg-white text-muted-foreground border-border hover:border-primary/50 hover:text-foreground"

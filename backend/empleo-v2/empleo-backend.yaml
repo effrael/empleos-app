@@ -1,6 +1,5 @@
 version: "3.7"
 services:
-
   empleo-backend:
     image: efdve/empleo-backend:latest
     networks:
@@ -15,7 +14,7 @@ services:
       - SCRAPER_TIMEOUT=30
       - LOG_LEVEL=INFO
       - N8N_WEBHOOK_URL=https://enewebhook.yaagendo.com/webhook/ab937632-c465-4e8c-8e11-bc8a968a69f1
-      - ALLOWED_ORIGINS=https://trabajape.com,https://www.trabajape.com,http://localhost:3000,https://www.app.trabajape.com
+      - ALLOWED_ORIGINS=http://localhost:3000,https://app.trabajape.com
     deploy:
       replicas: 1
       placement:

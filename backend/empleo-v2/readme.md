@@ -257,12 +257,13 @@ Si la imagen es privada, en Portainer debes agregar las credenciales de Docker
 
 ## Deploy
 
-1. Build y push (en tu PC): docker build -t efdve/empleo-backend:latest .
-   docker push efdve/empleo-backend:latest
+1. Build y push (en tu PC):
+   - docker build -t efdve/empleo-backend:latest .
+   - docker push efdve/empleo-backend:latest
 
 2. Subir empleo-backend.yaml al VPS (con FileZilla/WinSCP a /root/)
 3. Desplegar en el VPS:
-   docker service update --image efdve/empleo-backend:latest --force empleo-backend_empleo-backend
+   - docker service update --image efdve/empleo-backend:latest --force empleo-backend_empleo-backend
 
 4. Crear el DNS apit.yaagendo.com → 31.97.135.236 en tu proveedor de dominio.
 

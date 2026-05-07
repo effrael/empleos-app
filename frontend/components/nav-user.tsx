@@ -27,7 +27,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 export function NavUser({ user }: { user: User }) {
-  const { isMobile } = useSidebar();
+  const { isMobile, setOpenMobile } = useSidebar();
   const router = useRouter();
   console.log("user: ", user);
   const handleLogout = async () => {
@@ -42,7 +42,7 @@ export function NavUser({ user }: { user: User }) {
           <DropdownMenuTrigger asChild suppressHydrationWarning>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground cursor-pointer"
               suppressHydrationWarning
             >
               <Avatar className="h-8 w-8 rounded-lg grayscale">
@@ -91,7 +91,10 @@ export function NavUser({ user }: { user: User }) {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href="/dashboard/cuenta">
+                <Link
+                  href="/dashboard/cuenta"
+                  onClick={() => isMobile && setOpenMobile(false)}
+                >
                   <CircleUserRoundIcon />
                   Cuenta
                 </Link>

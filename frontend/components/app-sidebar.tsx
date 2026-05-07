@@ -20,9 +20,6 @@ import {
 import {
   LayoutDashboardIcon,
   ListIcon,
-  Settings2Icon,
-  CircleHelpIcon,
-  CommandIcon,
   CheckIcon,
   LockIcon,
   Bookmark,
@@ -119,7 +116,7 @@ export function AppSidebar({
               <a href="/">
                 <img src="https://trabajape.com/favicon.ico" alt="" />
                 <img
-                  src="https://files.catbox.moe/gobire.webp"
+                  src="/images/gobire.webp"
                   alt="Logo trabaja pe"
                   className="w-1/2"
                 />

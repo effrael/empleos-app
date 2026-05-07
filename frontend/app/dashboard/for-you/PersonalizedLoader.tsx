@@ -14,11 +14,13 @@ export function PersonalizedLoader({ jobsFound }: { jobsFound: number }) {
         {/* Texto */}
         <div className="flex-1 min-w-0 space-y-1">
           <span className="text-sm text-muted-foreground">
-            Buscando convocatorias para ti...
+            Buscando convocatorias para ti, esto puede tardar unos minutos...
           </span>
           {jobsFound > 0 && (
             <p className="text-xs font-semibold text-green-700">
-              {jobsFound} {jobsFound === 1 ? "empleo encontrado" : "empleos encontrados"} hasta ahora
+              {jobsFound}{" "}
+              {jobsFound === 1 ? "empleo encontrado" : "empleos encontrados"}{" "}
+              hasta ahora
             </p>
           )}
         </div>

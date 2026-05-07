@@ -8,16 +8,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { DepartamentosSelect, type OpcionSelect } from "@/components/departamentos-select";
+import {
+  DepartamentosSelect,
+  type OpcionSelect,
+} from "@/components/departamentos-select";
 import {
   GraduationCap,
   Building2,
@@ -202,32 +198,32 @@ export default function FormClient({
 
                 {/* Carrera */}
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label htmlFor="carrera">
                     Carrera <span className="text-destructive">*</span>
                   </Label>
-                  <Select
-                    onValueChange={(v) => {
-                      setCarrera(v);
-                      setErrors((e) => ({ ...e, carrera: undefined }));
-                    }}
+                  <select
+                    id="carrera"
                     value={carrera}
+                    onChange={(e) => {
+                      setCarrera(e.target.value);
+                      setErrors((er) => ({ ...er, carrera: undefined }));
+                    }}
+                    className={cn(
+                      "w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                      errors.carrera ? "border-destructive" : "border-input",
+                    )}
                   >
-                    <SelectTrigger
-                      className={cn(
-                        "w-full",
-                        errors.carrera && "border-destructive",
-                      )}
-                    >
-                      <SelectValue placeholder="Selecciona tu carrera" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {carreras.map((c) => (
-                        <SelectItem key={c.value} value={c.value}>
-                          {c.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <option value="">Selecciona tu carrera</option>
+                    {carreras.map((c) => (
+                      <option
+                        key={c.value}
+                        value={c.value}
+                        className="uppercase"
+                      >
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
                   {errors.carrera && (
                     <p className="text-xs text-destructive">{errors.carrera}</p>
                   )}
@@ -235,33 +231,35 @@ export default function FormClient({
 
                 {/* Nivel de Estudios */}
                 <div className="space-y-1.5">
-                  <Label>
+                  <Label htmlFor="nivel-estudios">
                     Nivel de Estudios{" "}
                     <span className="text-destructive">*</span>
                   </Label>
-                  <Select
-                    onValueChange={(v) => {
-                      setNivelEstudios(v);
-                      setErrors((e) => ({ ...e, nivelEstudios: undefined }));
-                    }}
+                  <select
+                    id="nivel-estudios"
                     value={nivelEstudios}
+                    onChange={(e) => {
+                      setNivelEstudios(e.target.value);
+                      setErrors((er) => ({ ...er, nivelEstudios: undefined }));
+                    }}
+                    className={cn(
+                      "w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+                      errors.nivelEstudios
+                        ? "border-destructive"
+                        : "border-input",
+                    )}
                   >
-                    <SelectTrigger
-                      className={cn(
-                        "w-full",
-                        errors.nivelEstudios && "border-destructive",
-                      )}
-                    >
-                      <SelectValue placeholder="Selecciona tu nivel" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {niveles.map((n) => (
-                        <SelectItem key={n.value} value={n.value}>
-                          {n.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    <option value="">Selecciona tu nivel</option>
+                    {niveles.map((n) => (
+                      <option
+                        key={n.value}
+                        value={n.value}
+                        className="uppercase"
+                      >
+                        {n.label}
+                      </option>
+                    ))}
+                  </select>
                   {errors.nivelEstudios && (
                     <p className="text-xs text-destructive">
                       {errors.nivelEstudios}

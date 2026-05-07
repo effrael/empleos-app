@@ -85,10 +85,17 @@ export function ForYouClient({
   const [jobs, setJobs] = useState<Job[]>(initialJobs);
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [isSearching, setIsSearching] = useState(false);
+  const [showBgBanner, setShowBgBanner] = useState(initialJobs.length > 0);
   const [savedIds, setSavedIds] = useState<string[]>(initialSavedIds);
   const hasRun = useRef(false);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const channelRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!showBgBanner) return;
+    const timer = setTimeout(() => setShowBgBanner(false), 60_000);
+    return () => clearTimeout(timer);
+  }, [showBgBanner]);
 
   useEffect(() => {
     if (hasRun.current) return;
@@ -324,6 +331,13 @@ export function ForYouClient({
           savedIds={savedIds}
           onToggleSave={handleToggleSave}
         />
+      )}
+
+      {showBgBanner && !isSearching && (
+        <div className="mx-4 lg:mx-6 flex items-center justify-center gap-3 rounded-lg border border-green-600 bg-green-100/60 px-4 py-3 text-xs text-muted-foreground">
+          <div className="h-2 w-2 rounded-full bg-green-700 animate-pulse shrink-0" />
+          Buscando nuevos empleos para ti en segundo plano...
+        </div>
       )}
     </div>
   );

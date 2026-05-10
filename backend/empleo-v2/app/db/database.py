@@ -51,7 +51,7 @@ def get_existing_urls(user_id: str) -> set:
         return {row[0] for row in cur.fetchall()}
 
 
-def insert_jobs_batch(jobs: list, user_id: str) -> int:
+def insert_jobs_batch(jobs: list, user_id: str, dep: str = "") -> int:
     valid = [
         j for j in jobs
         if j.get("url") and j.get("titulo")
@@ -75,8 +75,8 @@ def insert_jobs_batch(jobs: list, user_id: str) -> int:
             cur.execute(
                 """
                 INSERT INTO trabajos_efrael
-                  (titulo, url, entidad, requisito, ubicacion, sueldo, num_plazas, fecha_limite, revisado_ai, estado, user_id)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, false, false, %s)
+                  (titulo, url, entidad, requisito, ubicacion, sueldo, num_plazas, fecha_limite, revisado_ai, estado, user_id, dep)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, false, false, %s, %s)
                 ON CONFLICT (url, user_id) DO NOTHING;
                 """,
                 (
@@ -89,6 +89,7 @@ def insert_jobs_batch(jobs: list, user_id: str) -> int:
                     j.get("num_plazas"),
                     fecha_db,
                     user_id,
+                    dep,
                 )
             )
     return len(valid)

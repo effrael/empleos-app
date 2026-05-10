@@ -40,7 +40,7 @@ def procesar_empleo_personalizado(authorization: str) -> dict:
             new_jobs = [j for j in jobs if j["url"] not in existing_urls]
             logger.info(f"[dep={code}] nuevos: {len(new_jobs)} / {len(jobs)} scrapeados")
             if new_jobs:
-                inserted = db.insert_jobs_batch(new_jobs, user_id)
+                inserted = db.insert_jobs_batch(new_jobs, user_id, dep=code)
                 existing_urls.update(j["url"] for j in new_jobs)
                 total_new += inserted
         except Exception as e:
@@ -135,7 +135,7 @@ def procesar_usuario_cron(user_id: str, email: str, nombre: str) -> None:
             new_jobs = [j for j in jobs if j["url"] not in existing_urls]
             logger.info(f"[CRON][dep={code}] nuevos: {len(new_jobs)} / {len(jobs)} scrapeados")
             if new_jobs:
-                db.insert_jobs_batch(new_jobs, user_id)
+                db.insert_jobs_batch(new_jobs, user_id, dep=code)
                 existing_urls.update(j["url"] for j in new_jobs)
         except Exception as e:
             logger.error(f"[CRON] Error scraping ubicación {code} para {email}: {e}")

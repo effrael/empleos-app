@@ -1,6 +1,5 @@
-"use client"; // ← agregar esto arribaimport { Button } from "../ui/button";
+"use client";
 import { Button } from "../ui/button";
-import { Card } from "../ui/card";
 import { createSupabaseBrowserClient } from "@/lib/client";
 
 export function LoginComponent() {
@@ -15,25 +14,44 @@ export function LoginComponent() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center px-8 py-12 bg-background relative">
+    <div
+      className="flex flex-col items-center justify-center px-8 py-12 relative overflow-hidden min-h-screen"
+      style={{
+        background: "#ffffff",
+      }}
+    >
+      {/* Grid pattern */}
       <div
-        className="absolute inset-0 opacity-[0.03]"
+        className="absolute inset-0 opacity-[0.06] pointer-events-none"
         style={{
           backgroundImage: `linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)`,
-          backgroundSize: "10px 10px",
+          backgroundSize: "28px 28px",
         }}
       />
 
-      <Card className="w-full max-w-sm space-y-4 relative z-10 py-12 px-10  shadow-xl">
+      {/* Orbes rosa y verde desde el top */}
+      <div className="absolute top-[-120px] left-[-60px] w-[400px] h-[400px] rounded-full bg-pink-300/40 blur-[90px] pointer-events-none" />
+      <div className="absolute top-[-80px] right-[-80px] w-[320px] h-[320px] rounded-full bg-emerald-300/35 blur-[80px] pointer-events-none" />
+      <div className="absolute top-[80px] left-1/2 -translate-x-1/2 w-[260px] h-[200px] rounded-full bg-rose-200/25 blur-[70px] pointer-events-none" />
+
+      {/* Formulario con glassmorphism */}
+      <div
+        className="w-full max-w-sm relative z-10 space-y-6 px-10 py-12 rounded-2xl border shadow"
+        style={{
+          WebkitBackdropFilter: "blur(24px)",
+          backdropFilter: "blur(24px)",
+          backgroundColor: "rgba(255, 255, 255, 0.3)",
+        }}
+      >
         {/* Logo */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <div className="w-1/2 rounded-lg  flex items-center justify-center text-background font-black text-sm">
-              <img src="https://trabajape.com/logo.svg" alt="logo" />
-            </div>
+          <div className="flex items-center justify-center mb-4 w-[50px] mx-auto">
+            <img src="/images/logo.svg" alt="logo" />
           </div>
-          <h1 className="text-xl font-bold">Inicie sesión en su cuenta</h1>
-          <p className="text-cxs text-muted-foreground mt-1">
+          <h1 className="text-xl font-bold text-gray-900">
+            Inicie sesión en su cuenta
+          </h1>
+          <p className="text-xs text-gray-500 mt-1">
             Accede a las mejores convocatorias del Estado peruano
           </p>
         </div>
@@ -42,7 +60,7 @@ export function LoginComponent() {
         <Button
           onClick={handleGoogleLogin}
           variant="outline"
-          className="w-full gap-3 h-11 font-medium cursor-pointer"
+          className="w-full gap-3 h-11 font-semibold cursor-pointer bg-white hover:bg-gray-50 border border-gray-200 text-gray-800"
         >
           <svg
             viewBox="0 0 24 24"
@@ -69,17 +87,17 @@ export function LoginComponent() {
           Continuar con Google
         </Button>
 
-        {/**<p className="text-center text-xs text-muted-foreground">
+        <p className="text-center text-xs text-gray-400">
           Al continuar, aceptas nuestros{" "}
-          <span className="underline underline-offset-2 cursor-pointer hover:text-foreground transition-colors">
+          <span className="underline underline-offset-2 cursor-pointer hover:text-gray-600 transition-colors">
             Términos de uso
           </span>{" "}
           y{" "}
-          <span className="underline underline-offset-2 cursor-pointer hover:text-foreground transition-colors">
+          <span className="underline underline-offset-2 cursor-pointer hover:text-gray-600 transition-colors">
             Política de privacidad
           </span>
-        </p> */}
-      </Card>
+        </p>
+      </div>
     </div>
   );
 }

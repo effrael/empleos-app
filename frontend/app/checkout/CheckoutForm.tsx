@@ -144,7 +144,11 @@ export function CheckoutForm({
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, metodo: "tarjeta", ...(formData as Record<string, unknown>) }),
+        body: JSON.stringify({
+          plan,
+          metodo: "tarjeta",
+          ...(formData as Record<string, unknown>),
+        }),
       });
       if (res.status === 402) {
         setCardError(

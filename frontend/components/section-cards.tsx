@@ -122,7 +122,7 @@ export function SectionCards({
                   asChild
                   variant="outline"
                   size="lg"
-                  className="shrink-0 gap-1.5"
+                  className="shrink-0 gap-1.5 bg-black text-white"
                 >
                   <Link href={`for-you/jobs/${job.detalle_id}`}>
                     <EyeIcon className="w-3.5 h-3.5" />

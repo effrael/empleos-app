@@ -92,7 +92,7 @@ const data = {
     },
     {
       title: "Todas las convocatorias",
-      url: "https://trabajape.com/",
+      url: "https://trabajape.com/all",
       icon: <ListIcon />,
     },
   ],

@@ -513,7 +513,7 @@ export default function FormClient({
 
           <Button
             size={"lg"}
-            className="cursor-pointer"
+            className="cursor-pointer bg-[#171717] text-white"
             onClick={handleNext}
             disabled={saving}
           >

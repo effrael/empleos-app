@@ -10,7 +10,8 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "Trabajape",
-  description: "Encuentra empleos públicos personalizados según tu perfil profesional.",
+  description:
+    "Encuentra empleos públicos personalizados según tu perfil profesional.",
   icons: {
     icon: "https://trabajape.com/favicon.ico",
   },
@@ -21,7 +22,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="es">
-      <body className={`${inter.variable} antialiased`} suppressHydrationWarning>
+      <body
+        className={`${inter.variable} antialiased`}
+        suppressHydrationWarning
+      >
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

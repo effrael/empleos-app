@@ -70,7 +70,7 @@ export function AyudaModal({ user }: { user: User }) {
           <button
             onClick={handleEnviar}
             disabled={!mensaje.trim() || enviando || enviado}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50"
+            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity disabled:opacity-50 ${enviando || enviado ? "cursor-not-allowed" : "cursor-pointer bg-[#171717]"}`}
           >
             {enviado ? (
               "¡Gracias por tu mensaje!"

@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Trabajape",
+  title: "Trabajape -  Dashboard",
   description:
     "Encuentra empleos públicos personalizados según tu perfil profesional.",
   icons: {

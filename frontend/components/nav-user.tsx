@@ -29,7 +29,6 @@ import Link from "next/link";
 export function NavUser({ user }: { user: User }) {
   const { isMobile, setOpenMobile } = useSidebar();
   const router = useRouter();
-  console.log("user: ", user);
   const handleLogout = async () => {
     const supabase = createSupabaseBrowserClient();
     await supabase.auth.signOut();

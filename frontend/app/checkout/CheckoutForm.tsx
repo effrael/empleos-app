@@ -91,13 +91,6 @@ export function CheckoutForm({
       );
       const yapeInstance = mpInstance.yape({ otp, phoneNumber });
       const yapeToken = await yapeInstance.create();
-      console.log("[Yape] token generado:", yapeToken);
-      console.log("[Yape] payload enviado:", {
-        plan,
-        metodo: "yape",
-        token: yapeToken.id,
-        phoneNumber,
-      });
 
       const res = await fetch("/api/checkout", {
         method: "POST",

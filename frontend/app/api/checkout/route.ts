@@ -12,8 +12,8 @@ const supabaseAdmin = createClient(
 )
 
 const PLANES = {
-  mensual:    { monto: 12, dias: 30,  label: "Plan Mensual",    frecuencia: 1 },
-  trimestral: { monto: 30, dias: 90,  label: "Plan Trimestral", frecuencia: 3 },
+  mensual: { monto: 12, dias: 30, label: "Plan Mensual", frecuencia: 1 },
+  trimestral: { monto: 30, dias: 90, label: "Plan Trimestral", frecuencia: 3 },
 } as const
 
 type Plan = keyof typeof PLANES
@@ -60,7 +60,7 @@ async function getOrCreatePlanId(plan: Plan): Promise<string> {
 
   const id = String(data.id)
   planIdCache[plan] = id
-  console.log(`[checkout] Plan creado para ${plan}: ${id} — agrégalo a .env como MP_PLAN_${plan.toUpperCase()}_ID`)
+  {/** console.log(`[checkout] Plan creado para ${plan}: ${id} — agrégalo a .env como MP_PLAN_${plan.toUpperCase()}_ID`) */ }
   return id
 }
 

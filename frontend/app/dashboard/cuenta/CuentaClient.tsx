@@ -126,7 +126,7 @@ export function CuentaClient({
   const handleSave = () => {
     startTransition(async () => {
       try {
-        console.log("[handleSave] Guardando perfil...", {
+        await updateProfile({
           carrera,
           nivelEstudios,
           resumen,
@@ -142,11 +142,9 @@ export function CuentaClient({
           expPublica,
           expPrivada,
         });
-        console.log("[handleSave] Perfil guardado correctamente");
         toast.success("Perfil actualizado");
         setEditing(false);
       } catch (err) {
-        console.error("[handleSave] Error al guardar:", err);
         toast.error("Error al guardar");
       }
     });

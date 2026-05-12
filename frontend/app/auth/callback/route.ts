@@ -7,8 +7,6 @@ export async function GET(request: NextRequest) {
     const code = searchParams.get("code")
     const redirectTo = searchParams.get("redirectTo") ?? "/dashboard"
 
-    console.log("callback code:", code)
-    console.log("callback origin:", origin)
 
     if (!code) {
         return NextResponse.redirect(new URL("/login?error=invalid_code", origin))
@@ -17,8 +15,6 @@ export async function GET(request: NextRequest) {
     const supabase = await createSupabaseServerClient()
     const { data, error } = await supabase.auth.exchangeCodeForSession(code)
 
-    console.log("exchange error:", error)
-    console.log("exchange data:", data?.user?.email)
 
     if (error) {
         return NextResponse.redirect(new URL("/login?error=auth_failed", origin))

@@ -26,7 +26,7 @@ export async function updateProfile(data: ProfileData) {
 
   if (!user) throw new Error("No autenticado");
 
-  console.log("[updateProfile] Ejecutando upsert para user:", user.id, data);
+  {/**console.log("[updateProfile] Ejecutando upsert para user:", user.id, data); */ }
 
   const { error } = await supabase.from("user_onboarding").upsert(
     {

@@ -182,7 +182,9 @@ export function ForYouClient({
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "detalles_trabajos" },
         async (payload) => {
-          console.log("[Realtime] INSERT recibido:", payload.new);
+          {
+            /** console.log("[Realtime] INSERT recibido:", payload.new); */
+          }
           const det = payload.new as {
             id: string;
             trabajo_id: string;
@@ -199,7 +201,9 @@ export function ForYouClient({
             .single();
 
           if (error || !trabajo) {
-            console.warn("[Realtime] Trabajo no encontrado:", det.trabajo_id);
+            {
+              /** console.warn("[Realtime] Trabajo no encontrado:", det.trabajo_id); */
+            }
             return;
           }
 
@@ -217,13 +221,17 @@ export function ForYouClient({
             },
           ]);
 
-          console.log("[Realtime] Empleo agregado:", trabajo.titulo);
+          {
+            /*console.log("[Realtime] Empleo agregado:", trabajo.titulo);*/
+          }
           clearTimeout(safetyTimer);
           apagarLoader();
         },
       )
       .subscribe((status) => {
-        console.log("[Realtime] Estado del canal:", status);
+        {
+          /** console.log("[Realtime] Estado del canal:", status); */
+        }
       });
 
     channelRef.current = channel as any;

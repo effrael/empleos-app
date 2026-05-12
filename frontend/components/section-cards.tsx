@@ -43,7 +43,7 @@ export function SectionCards({
               <div className="w-12 h-12 rounded-lg bg-muted border border-border flex items-center justify-center shrink-0 overflow-hidden">
                 {job.logo ? (
                   <img
-                    src={`https://www.convocatoriasdetrabajo.com/${job.logo}`}
+                    src={`/api/logo?path=${encodeURIComponent(job.logo)}`}
                     alt={job.entidad}
                     className="w-full h-full object-contain"
                   />

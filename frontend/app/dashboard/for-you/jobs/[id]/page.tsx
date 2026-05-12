@@ -200,7 +200,7 @@ export default async function JobPage({ params }: Props) {
             <img
               alt="Logo"
               className="w-full h-full object-contain"
-              src={`https://www.convocatoriasdetrabajo.com/${job.logo}`}
+              src={`/api/logo?path=${encodeURIComponent(job.logo)}`}
             />
           </div>
           <div className="flex-1 min-w-0">

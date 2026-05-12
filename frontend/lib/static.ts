@@ -87,7 +87,6 @@ export const CARRERAS = [
 ];
 
 export const DEPARTAMENTOS = [
-  { value: "00", label: "Todo el país" },
   { value: "01", label: "Amazonas" },
   { value: "02", label: "Áncash" },
   { value: "03", label: "Apurímac" },

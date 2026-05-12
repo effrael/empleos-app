@@ -10,8 +10,6 @@ export interface OpcionSelect {
   label: string;
 }
 
-const TODO_EL_PAIS_VALUE = "00";
-
 export function DepartamentosSelect({
   departamentos,
   value,
@@ -37,28 +35,20 @@ export function DepartamentosSelect({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const deptosSinTodo = departamentos.filter((d) => d.value !== TODO_EL_PAIS_VALUE);
-  const isTodoSelected =
-    deptosSinTodo.length > 0 && deptosSinTodo.every((d) => value.includes(d.value));
-
   const toggle = (val: string) => {
-    if (val === TODO_EL_PAIS_VALUE) {
-      onChange(isTodoSelected ? [] : deptosSinTodo.map((d) => d.value));
-      return;
-    }
     const next = value.includes(val) ? value.filter((v) => v !== val) : [...value, val];
     onChange(next);
   };
 
   const remove = (val: string) => onChange(value.filter((v) => v !== val));
-  const selectedItems = deptosSinTodo.filter((d) => value.includes(d.value));
+
+  const selectedItems = departamentos.filter((d) => value.includes(d.value));
   const filtered = departamentos.filter((d) =>
     d.label.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const triggerLabel = isTodoSelected
-    ? "Todo el país"
-    : value.length === 0
+  const triggerLabel =
+    value.length === 0
       ? "Selecciona departamentos"
       : `${value.length} departamento${value.length > 1 ? "s" : ""} seleccionado${value.length > 1 ? "s" : ""}`;
 
@@ -94,49 +84,39 @@ export function DepartamentosSelect({
             {filtered.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-3">Sin resultados</p>
             )}
-            {filtered.map((d) => {
-              const checked =
-                d.value === TODO_EL_PAIS_VALUE ? isTodoSelected : value.includes(d.value);
-              return (
-                <button
-                  key={d.value}
-                  type="button"
-                  onClick={() => toggle(d.value)}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded px-2 py-1.5 text-sm transition-colors",
-                    checked ? "bg-primary/10 text-primary font-medium" : "hover:bg-muted",
-                    d.value === TODO_EL_PAIS_VALUE && "font-medium",
-                  )}
-                >
-                  {d.label}
-                  {checked && <CheckIcon className="h-3.5 w-3.5 shrink-0" />}
-                </button>
-              );
-            })}
+            {filtered.map((d) => (
+              <button
+                key={d.value}
+                type="button"
+                onClick={() => toggle(d.value)}
+                className={cn(
+                  "flex w-full items-center justify-between rounded px-2 py-1.5 text-sm transition-colors",
+                  value.includes(d.value)
+                    ? "bg-primary/10 text-primary font-medium"
+                    : "hover:bg-muted",
+                )}
+              >
+                {d.label}
+                {value.includes(d.value) && <CheckIcon className="h-3.5 w-3.5 shrink-0" />}
+              </button>
+            ))}
           </div>
         </div>
       )}
 
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
-          {isTodoSelected ? (
-            <Badge variant="secondary" className="gap-1 pr-1 cursor-pointer" onClick={() => onChange([])}>
-              Todo el país
+          {selectedItems.map((d) => (
+            <Badge
+              key={d.value}
+              variant="secondary"
+              className="gap-1 pr-1 cursor-pointer"
+              onClick={() => remove(d.value)}
+            >
+              {d.label}
               <X className="h-3 w-3" />
             </Badge>
-          ) : (
-            selectedItems.map((d) => (
-              <Badge
-                key={d.value}
-                variant="secondary"
-                className="gap-1 pr-1 cursor-pointer"
-                onClick={() => remove(d.value)}
-              >
-                {d.label}
-                <X className="h-3 w-3" />
-              </Badge>
-            ))
-          )}
+          ))}
         </div>
       )}
     </div>

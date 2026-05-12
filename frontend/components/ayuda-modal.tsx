@@ -15,10 +15,13 @@ import { createSupabaseBrowserClient } from "@/lib/client";
 import type { User } from "@supabase/supabase-js";
 
 export function AyudaModal({ user }: { user: User }) {
+  const [mounted, setMounted] = React.useState(false);
   const [open, setOpen] = React.useState(false);
   const [mensaje, setMensaje] = React.useState("");
   const [enviando, setEnviando] = React.useState(false);
   const [enviado, setEnviado] = React.useState(false);
+
+  React.useEffect(() => { setMounted(true); }, []);
 
   async function handleEnviar() {
     if (!mensaje.trim()) return;
@@ -39,16 +42,27 @@ export function AyudaModal({ user }: { user: User }) {
     }, 2000);
   }
 
+  if (!mounted) {
+    return (
+      <SidebarMenuItem>
+        <SidebarMenuButton className="cursor-pointer">
+          <CircleHelpIcon />
+          <span>Ayuda</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  }
+
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <SidebarMenuItem>
+      <SidebarMenuItem>
+        <SheetTrigger asChild>
           <SidebarMenuButton className="cursor-pointer">
             <CircleHelpIcon />
             <span>Ayuda</span>
           </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SheetTrigger>
+        </SheetTrigger>
+      </SidebarMenuItem>
       <SheetContent side="left" className="p-6">
         <SheetHeader className="text-left px-0">
           <SheetTitle>¿En qué podemos mejorar?</SheetTitle>

@@ -44,15 +44,11 @@ interface Step0Errors {
   ubicacion?: string;
 }
 
-// ── steps config ───────────────────────────────────────────────────────────────
-
 const STEPS = [
   { id: 0, label: "Formación", icon: GraduationCap },
   { id: 1, label: "Sector Público", icon: Building2 },
   { id: 2, label: "Sector Privado", icon: Briefcase },
 ];
-
-// ── componente principal ───────────────────────────────────────────────────────
 
 interface FormClientProps {
   carreras: OpcionSelect[];
@@ -68,23 +64,19 @@ export default function FormClient({
   const [step, setStep] = useState(0);
 
   // Step 0
-  const [carrera, setCarrera] = useState("");
-  const [nivelEstudios, setNivelEstudios] = useState("");
+  const [carrera, setCarrera] = useState<string[]>([]);
+  const [nivelEstudios, setNivelEstudios] = useState<string[]>([]);
   const [ubicacion, setUbicacion] = useState<string[]>([]);
   const [resumen, setResumen] = useState("");
   const [errors, setErrors] = useState<Step0Errors>({});
 
   // Step 1
   const [sinExpPublica, setSinExpPublica] = useState(false);
-  const [expPublica, setExpPublica] = useState<ExperienciaField>({
-    ...expInicial,
-  });
+  const [expPublica, setExpPublica] = useState<ExperienciaField>({ ...expInicial });
 
   // Step 2
   const [sinExpPrivada, setSinExpPrivada] = useState(false);
-  const [expPrivada, setExpPrivada] = useState<ExperienciaField>({
-    ...expInicial,
-  });
+  const [expPrivada, setExpPrivada] = useState<ExperienciaField>({ ...expInicial });
 
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -93,10 +85,9 @@ export default function FormClient({
 
   const validateStep0 = (): boolean => {
     const next: Step0Errors = {};
-    if (!carrera) next.carrera = "Selecciona una carrera";
-    if (!nivelEstudios) next.nivelEstudios = "Selecciona un nivel de estudios";
-    if (ubicacion.length === 0)
-      next.ubicacion = "Selecciona al menos un departamento";
+    if (carrera.length === 0) next.carrera = "Selecciona al menos una carrera";
+    if (nivelEstudios.length === 0) next.nivelEstudios = "Selecciona al menos un nivel";
+    if (ubicacion.length === 0) next.ubicacion = "Selecciona al menos un departamento";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -141,27 +132,18 @@ export default function FormClient({
                   onClick={() => i < step && setStep(i)}
                   className={cn(
                     "flex items-center gap-2 transition-all",
-                    i < step
-                      ? "cursor-pointer"
-                      : "cursor-default pointer-events-none",
+                    i < step ? "cursor-pointer" : "cursor-default pointer-events-none",
                   )}
                 >
                   <span
                     className={cn(
                       "flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-semibold transition-colors",
-                      done &&
-                        "border-primary bg-primary text-primary-foreground",
+                      done && "border-primary bg-primary text-primary-foreground",
                       active && "border-primary text-primary bg-primary/10",
-                      !done &&
-                        !active &&
-                        "border-muted-foreground/30 text-muted-foreground",
+                      !done && !active && "border-muted-foreground/30 text-muted-foreground",
                     )}
                   >
-                    {done ? (
-                      <CheckIcon className="h-4 w-4" />
-                    ) : (
-                      <Icon className="h-4 w-4" />
-                    )}
+                    {done ? <CheckIcon className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
                   </span>
                   <span
                     className={cn(
@@ -175,10 +157,7 @@ export default function FormClient({
 
                 {i < STEPS.length - 1 && (
                   <div
-                    className={cn(
-                      "flex-1 h-px mx-2",
-                      i < step ? "bg-primary" : "bg-border",
-                    )}
+                    className={cn("flex-1 h-px mx-2", i < step ? "bg-primary" : "bg-border")}
                   />
                 )}
               </div>
@@ -196,34 +175,23 @@ export default function FormClient({
                   Formación Académica
                 </h3>
 
-                {/* Carrera */}
+                {/* Carreras */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="carrera">
-                    Carrera <span className="text-destructive">*</span>
+                  <Label>
+                    Carrera(s) de interés <span className="text-destructive">*</span>
                   </Label>
-                  <select
-                    id="carrera"
+                  <p className="text-xs text-muted-foreground">
+                    Selecciona una o más carreras.
+                  </p>
+                  <DepartamentosSelect
+                    departamentos={carreras}
                     value={carrera}
-                    onChange={(e) => {
-                      setCarrera(e.target.value);
-                      setErrors((er) => ({ ...er, carrera: undefined }));
+                    onChange={(v) => {
+                      setCarrera(v);
+                      setErrors((e) => ({ ...e, carrera: undefined }));
                     }}
-                    className={cn(
-                      "w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                      errors.carrera ? "border-destructive" : "border-input",
-                    )}
-                  >
-                    <option value="">Selecciona tu carrera</option>
-                    {carreras.map((c) => (
-                      <option
-                        key={c.value}
-                        value={c.value}
-                        className="uppercase"
-                      >
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
+                    error={errors.carrera}
+                  />
                   {errors.carrera && (
                     <p className="text-xs text-destructive">{errors.carrera}</p>
                   )}
@@ -231,51 +199,33 @@ export default function FormClient({
 
                 {/* Nivel de Estudios */}
                 <div className="space-y-1.5">
-                  <Label htmlFor="nivel-estudios">
-                    Nivel de Estudios{" "}
-                    <span className="text-destructive">*</span>
+                  <Label>
+                    Nivel de Estudios <span className="text-destructive">*</span>
                   </Label>
-                  <select
-                    id="nivel-estudios"
+                  <p className="text-xs text-muted-foreground">
+                    Selecciona uno o más niveles que apliquen a tu perfil.
+                  </p>
+                  <DepartamentosSelect
+                    departamentos={niveles}
                     value={nivelEstudios}
-                    onChange={(e) => {
-                      setNivelEstudios(e.target.value);
-                      setErrors((er) => ({ ...er, nivelEstudios: undefined }));
+                    onChange={(v) => {
+                      setNivelEstudios(v);
+                      setErrors((e) => ({ ...e, nivelEstudios: undefined }));
                     }}
-                    className={cn(
-                      "w-full rounded-md border bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
-                      errors.nivelEstudios
-                        ? "border-destructive"
-                        : "border-input",
-                    )}
-                  >
-                    <option value="">Selecciona tu nivel</option>
-                    {niveles.map((n) => (
-                      <option
-                        key={n.value}
-                        value={n.value}
-                        className="uppercase"
-                      >
-                        {n.label}
-                      </option>
-                    ))}
-                  </select>
+                    error={errors.nivelEstudios}
+                  />
                   {errors.nivelEstudios && (
-                    <p className="text-xs text-destructive">
-                      {errors.nivelEstudios}
-                    </p>
+                    <p className="text-xs text-destructive">{errors.nivelEstudios}</p>
                   )}
                 </div>
 
                 {/* Departamentos */}
                 <div className="space-y-1.5">
                   <Label>
-                    ¿Dónde quieres trabajar?{" "}
-                    <span className="text-destructive">*</span>
+                    ¿Dónde quieres trabajar? <span className="text-destructive">*</span>
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Selecciona uno o más departamentos. Elige &quot;Todo el
-                    país&quot; para ver empleos de cualquier región.
+                    Selecciona uno o más departamentos donde quieres trabajar.
                   </p>
                   <DepartamentosSelect
                     departamentos={departamentos}
@@ -287,9 +237,7 @@ export default function FormClient({
                     error={errors.ubicacion}
                   />
                   {errors.ubicacion && (
-                    <p className="text-xs text-destructive">
-                      {errors.ubicacion}
-                    </p>
+                    <p className="text-xs text-destructive">{errors.ubicacion}</p>
                   )}
                 </div>
 
@@ -332,10 +280,7 @@ export default function FormClient({
                     checked={sinExpPublica}
                     onCheckedChange={(v) => setSinExpPublica(!!v)}
                   />
-                  <label
-                    htmlFor="sin-exp-publica"
-                    className="text-sm cursor-pointer select-none"
-                  >
+                  <label htmlFor="sin-exp-publica" className="text-sm cursor-pointer select-none">
                     No tengo experiencia en el sector público
                   </label>
                 </div>
@@ -350,33 +295,19 @@ export default function FormClient({
                       <Textarea
                         placeholder="Ej: Gestión administrativa, atención al ciudadano, manejo de presupuesto público..."
                         value={expPublica.descripcion}
-                        onChange={(e) =>
-                          setExpPublica((p) => ({
-                            ...p,
-                            descripcion: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPublica((p) => ({ ...p, descripcion: e.target.value }))}
                         rows={3}
                       />
                     </div>
-
                     <div className="space-y-2">
                       <Label>Puesto Específico</Label>
-                      <p className="text-xs text-muted-foreground">
-                        Cargo concreto que desempeñaste.
-                      </p>
+                      <p className="text-xs text-muted-foreground">Cargo concreto que desempeñaste.</p>
                       <Input
                         placeholder="Ej: Analista de RRHH en MINSA"
                         value={expPublica.puesto}
-                        onChange={(e) =>
-                          setExpPublica((p) => ({
-                            ...p,
-                            puesto: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPublica((p) => ({ ...p, puesto: e.target.value }))}
                       />
                     </div>
-
                     <div className="space-y-2">
                       <Label>Años de experiencia</Label>
                       <Input
@@ -385,12 +316,7 @@ export default function FormClient({
                         placeholder="0"
                         className="w-28"
                         value={expPublica.anios}
-                        onChange={(e) =>
-                          setExpPublica((p) => ({
-                            ...p,
-                            anios: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPublica((p) => ({ ...p, anios: e.target.value }))}
                       />
                     </div>
                   </>
@@ -398,8 +324,7 @@ export default function FormClient({
 
                 {sinExpPublica && (
                   <p className="text-sm text-muted-foreground bg-muted rounded-md px-4 py-3">
-                    Se registrará <strong>Sin Experiencia</strong> en el sector
-                    público.
+                    Se registrará <strong>Sin Experiencia</strong> en el sector público.
                   </p>
                 )}
               </>
@@ -424,10 +349,7 @@ export default function FormClient({
                     checked={sinExpPrivada}
                     onCheckedChange={(v) => setSinExpPrivada(!!v)}
                   />
-                  <label
-                    htmlFor="sin-exp-privada"
-                    className="text-sm cursor-pointer select-none"
-                  >
+                  <label htmlFor="sin-exp-privada" className="text-sm cursor-pointer select-none">
                     No tengo experiencia en el sector privado
                   </label>
                 </div>
@@ -442,33 +364,19 @@ export default function FormClient({
                       <Textarea
                         placeholder="Ej: Ventas, logística, desarrollo de software, gestión de proyectos..."
                         value={expPrivada.descripcion}
-                        onChange={(e) =>
-                          setExpPrivada((p) => ({
-                            ...p,
-                            descripcion: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPrivada((p) => ({ ...p, descripcion: e.target.value }))}
                         rows={3}
                       />
                     </div>
-
                     <div className="space-y-2">
                       <Label>Puesto Específico</Label>
-                      <p className="text-xs text-muted-foreground">
-                        Cargo concreto que desempeñaste.
-                      </p>
+                      <p className="text-xs text-muted-foreground">Cargo concreto que desempeñaste.</p>
                       <Input
                         placeholder="Ej: Jefe de Proyectos en constructora"
                         value={expPrivada.puesto}
-                        onChange={(e) =>
-                          setExpPrivada((p) => ({
-                            ...p,
-                            puesto: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPrivada((p) => ({ ...p, puesto: e.target.value }))}
                       />
                     </div>
-
                     <div className="space-y-2">
                       <Label>Años de experiencia</Label>
                       <Input
@@ -477,12 +385,7 @@ export default function FormClient({
                         placeholder="0"
                         className="w-28"
                         value={expPrivada.anios}
-                        onChange={(e) =>
-                          setExpPrivada((p) => ({
-                            ...p,
-                            anios: e.target.value,
-                          }))
-                        }
+                        onChange={(e) => setExpPrivada((p) => ({ ...p, anios: e.target.value }))}
                       />
                     </div>
                   </>
@@ -490,8 +393,7 @@ export default function FormClient({
 
                 {sinExpPrivada && (
                   <p className="text-sm text-muted-foreground bg-muted rounded-md px-4 py-3">
-                    Se registrará <strong>Sin Experiencia</strong> en el sector
-                    privado.
+                    Se registrará <strong>Sin Experiencia</strong> en el sector privado.
                   </p>
                 )}
               </>
@@ -502,7 +404,7 @@ export default function FormClient({
         {/* ── Navegación ── */}
         <div className="flex justify-between">
           <Button
-            size={"lg"}
+            size="lg"
             variant="ghost"
             onClick={() => setStep((s) => s - 1)}
             disabled={step === 0 || saving}
@@ -512,7 +414,7 @@ export default function FormClient({
           </Button>
 
           <Button
-            size={"lg"}
+            size="lg"
             className="cursor-pointer bg-[#171717] text-white"
             onClick={handleNext}
             disabled={saving}

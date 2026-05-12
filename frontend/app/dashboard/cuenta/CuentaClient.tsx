@@ -9,13 +9,6 @@ import { Label } from "@/components/ui/label";
 import { updateProfile } from "@/app/actions/profile";
 import { toast } from "sonner";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   DepartamentosSelect,
   type OpcionSelect,
 } from "@/components/departamentos-select";
@@ -39,6 +32,13 @@ interface ExpField {
   puesto: string;
   anios: string;
   descripcion: string;
+}
+
+function toArray(val: unknown): string[] {
+  if (!val) return [];
+  if (Array.isArray(val)) return val as string[];
+  if (typeof val === "string") return val ? [val] : [];
+  return [];
 }
 
 function parseExp(json: unknown): ExpField {
@@ -108,13 +108,15 @@ export function CuentaClient({
   const [isPending, startTransition] = useTransition();
   const [cancelling, setCancelling] = useState(false);
 
-  const [carrera, setCarrera] = useState(onboarding?.carrera ?? "");
-  const [nivelEstudios, setNivelEstudios] = useState(
-    onboarding?.nivel_estudios ?? "",
+  const [carrera, setCarrera] = useState<string[]>(
+    toArray(onboarding?.carrera),
+  );
+  const [nivelEstudios, setNivelEstudios] = useState<string[]>(
+    toArray(onboarding?.nivel_estudios),
   );
   const [resumen, setResumen] = useState(onboarding?.resumen ?? "");
   const [ubicacion, setUbicacion] = useState<string[]>(
-    (onboarding?.ubicacion as string[] | null) ?? [],
+    toArray(onboarding?.ubicacion),
   );
   const [expPublica, setExpPublica] = useState<ExpField>(
     parseExp(onboarding?.exp_publica),
@@ -176,10 +178,10 @@ export function CuentaClient({
   };
 
   const handleCancel = () => {
-    setCarrera(onboarding?.carrera ?? "");
-    setNivelEstudios(onboarding?.nivel_estudios ?? "");
+    setCarrera(toArray(onboarding?.carrera));
+    setNivelEstudios(toArray(onboarding?.nivel_estudios));
     setResumen(onboarding?.resumen ?? "");
-    setUbicacion((onboarding?.ubicacion as string[] | null) ?? []);
+    setUbicacion(toArray(onboarding?.ubicacion));
     setExpPublica(parseExp(onboarding?.exp_publica));
     setExpPrivada(parseExp(onboarding?.exp_privada));
     setEditing(false);
@@ -289,28 +291,22 @@ export function CuentaClient({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <Label className="text-xs text-muted-foreground">
-                      Carrera
+                      Carrera(s)
                     </Label>
                     {editing ? (
-                      <Select value={carrera} onValueChange={setCarrera}>
-                        <SelectTrigger className="h-8 text-sm w-full">
-                          <SelectValue placeholder="Selecciona tu carrera" />
-                        </SelectTrigger>
-                        <SelectContent className="w-full">
-                          {carreras.map((c) => (
-                            <SelectItem
-                              key={c.value}
-                              value={c.value}
-                              className="w-full"
-                            >
-                              {c.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <DepartamentosSelect
+                        departamentos={carreras}
+                        value={carrera}
+                        onChange={setCarrera}
+                      />
                     ) : (
                       <p className="text-sm text-slate-700">
-                        {carreras.find((c) => c.value === carrera)?.label || (
+                        {carrera.length > 0 ? (
+                          carreras
+                            .filter((c) => carrera.includes(c.value))
+                            .map((c) => c.label)
+                            .join(", ")
+                        ) : (
                           <span className="text-muted-foreground italic">
                             Sin completar
                           </span>
@@ -323,28 +319,19 @@ export function CuentaClient({
                       Nivel de estudios
                     </Label>
                     {editing ? (
-                      <Select
+                      <DepartamentosSelect
+                        departamentos={niveles}
                         value={nivelEstudios}
-                        onValueChange={setNivelEstudios}
-                      >
-                        <SelectTrigger className="h-8 text-sm w-full">
-                          <SelectValue
-                            placeholder="Selecciona tu nivel"
-                            className="w-full"
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {niveles.map((n) => (
-                            <SelectItem key={n.value} value={n.value}>
-                              {n.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                        onChange={setNivelEstudios}
+                      />
                     ) : (
                       <p className="text-sm text-slate-700">
-                        {niveles.find((n) => n.value === nivelEstudios)
-                          ?.label || (
+                        {nivelEstudios.length > 0 ? (
+                          niveles
+                            .filter((n) => nivelEstudios.includes(n.value))
+                            .map((n) => n.label)
+                            .join(", ")
+                        ) : (
                           <span className="text-muted-foreground italic">
                             Sin completar
                           </span>

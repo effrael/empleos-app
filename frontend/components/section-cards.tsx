@@ -40,16 +40,12 @@ export function SectionCards({
           <Card key={job.id} className="@container/card">
             <div className="flex flex-row items-start gap-4 px-4 py-3">
               {/* Logo */}
-              <div className="w-12 h-12 rounded-lg bg-muted border border-border flex items-center justify-center shrink-0 overflow-hidden">
-                {job.logo ? (
-                  <img
-                    src={`/api/logo?path=${encodeURIComponent(job.logo)}`}
-                    alt={job.entidad}
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  <span className="text-2xl">🏛️</span>
-                )}
+              <div className="w-20 h-auto rounded-lg bg-muted border border-border flex items-center justify-center shrink-0 overflow-hidden">
+                <img
+                  src={`/images/logo-talento-peru.webp`}
+                  alt={job.entidad}
+                  className="w-full h-full object-contain"
+                />
               </div>
 
               {/* Contenido */}

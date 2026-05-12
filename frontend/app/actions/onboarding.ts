@@ -10,8 +10,8 @@ interface ExpField {
 }
 
 interface OnboardingData {
-  carrera: string
-  nivelEstudios: string
+  carrera: string[]
+  nivelEstudios: string[]
   expPublica: ExpField
   expPrivada: ExpField
   resumen: string

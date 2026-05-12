@@ -90,11 +90,6 @@ const data = {
       url: "/dashboard/favs",
       icon: <Bookmark />,
     },
-    {
-      title: "Todas las convocatorias",
-      url: "https://trabajape.com/all",
-      icon: <ListIcon />,
-    },
   ],
   navSecondary: [],
 };

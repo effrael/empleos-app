@@ -70,36 +70,24 @@ export async function getSavedJobs(): Promise<Job[]> {
 
   if (!saved?.length) return [];
 
-  const detalleIds = saved.map((s) => s.detalle_id);
+  const ids = saved.map((s) => s.detalle_id);
 
-  const { data: detalles } = await supabase
-    .from("detalles_trabajos")
-    .select("id, trabajo_id, remuneracion, logo, fecha_limite")
-    .in("id", detalleIds);
+  const { data: convocatorias } = await supabase
+    .from("convocatorias_servir")
+    .select("id, puesto, entidad, departamento, remuneracion, fecha_fin")
+    .in("id", ids);
 
-  if (!detalles?.length) return [];
+  if (!convocatorias?.length) return [];
 
-  const trabajoIds = detalles.map((d) => d.trabajo_id);
-
-  const { data: trabajos } = await supabase
-    .from("trabajos_efrael")
-    .select("id, titulo, entidad, ubicacion, sueldo")
-    .in("id", trabajoIds);
-
-  if (!trabajos?.length) return [];
-
-  return detalles.map((det) => {
-    const t = trabajos.find((t) => t.id === det.trabajo_id)!;
-    return {
-      id: t.id,
-      titulo: t.titulo,
-      entidad: t.entidad,
-      ubicacion: t.ubicacion,
-      sueldo: t.sueldo,
-      remuneracion: det.remuneracion,
-      logo: det.logo,
-      fecha_limite: det.fecha_limite,
-      detalle_id: det.id,
-    };
-  });
+  return convocatorias.map((c) => ({
+    id: c.id,
+    titulo: c.puesto ?? "",
+    entidad: c.entidad ?? "",
+    ubicacion: c.departamento ?? null,
+    sueldo: null,
+    remuneracion: c.remuneracion ?? null,
+    logo: null,
+    fecha_limite: c.fecha_fin ? String(c.fecha_fin) : null,
+    detalle_id: c.id,
+  }));
 }

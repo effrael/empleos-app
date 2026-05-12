@@ -29,6 +29,78 @@ export type Database = {
         }
         Relationships: []
       }
+      convocatorias_servir: {
+        Row: {
+          id: string
+          servir_id: string | null
+          puesto: string | null
+          entidad: string | null
+          departamento: string | null
+          num_convocatoria: string | null
+          vacantes: number | null
+          remuneracion: string | null
+          fecha_inicio: string | null
+          fecha_fin: string | null
+          experiencia: string | null
+          formacion: string | null
+          especializacion: string | null
+          conocimiento: string | null
+          competencias: string | null
+          link_convocatoria: string | null
+          activo: boolean | null
+          carreras: number[] | null
+          nivel_estudios_id: number[] | null
+          scraped_at: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          id?: string
+          servir_id?: string | null
+          puesto?: string | null
+          entidad?: string | null
+          departamento?: string | null
+          num_convocatoria?: string | null
+          vacantes?: number | null
+          remuneracion?: string | null
+          fecha_inicio?: string | null
+          fecha_fin?: string | null
+          experiencia?: string | null
+          formacion?: string | null
+          especializacion?: string | null
+          conocimiento?: string | null
+          competencias?: string | null
+          link_convocatoria?: string | null
+          activo?: boolean | null
+          carreras?: number[] | null
+          nivel_estudios_id?: number[] | null
+          scraped_at?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          id?: string
+          servir_id?: string | null
+          puesto?: string | null
+          entidad?: string | null
+          departamento?: string | null
+          num_convocatoria?: string | null
+          vacantes?: number | null
+          remuneracion?: string | null
+          fecha_inicio?: string | null
+          fecha_fin?: string | null
+          experiencia?: string | null
+          formacion?: string | null
+          especializacion?: string | null
+          conocimiento?: string | null
+          competencias?: string | null
+          link_convocatoria?: string | null
+          activo?: boolean | null
+          carreras?: number[] | null
+          nivel_estudios_id?: number[] | null
+          scraped_at?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       convocatorias: {
         Row: {
           cantidad_plazas: number
@@ -387,36 +459,36 @@ export type Database = {
       }
       user_onboarding: {
         Row: {
-          carrera: string | null
+          carrera: string[] | null
           created_at: string
           exp_privada: Json | null
           exp_publica: Json | null
           id: string
-          nivel_estudios: string | null
+          nivel_estudios: string[] | null
           resumen: string | null
           ubicacion: string[] | null
           updated_at: string
           user_id: string
         }
         Insert: {
-          carrera?: string | null
+          carrera?: string[] | null
           created_at?: string
           exp_privada?: Json | null
           exp_publica?: Json | null
           id?: string
-          nivel_estudios?: string | null
+          nivel_estudios?: string[] | null
           resumen?: string | null
           ubicacion?: string[] | null
           updated_at?: string
           user_id: string
         }
         Update: {
-          carrera?: string | null
+          carrera?: string[] | null
           created_at?: string
           exp_privada?: Json | null
           exp_publica?: Json | null
           id?: string
-          nivel_estudios?: string | null
+          nivel_estudios?: string[] | null
           resumen?: string | null
           ubicacion?: string[] | null
           updated_at?: string
@@ -429,6 +501,30 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_convocatorias_servir: {
+        Args: Record<string, never>
+        Returns: {
+          id: string
+          servir_id: string | null
+          puesto: string | null
+          entidad: string | null
+          departamento: string | null
+          num_convocatoria: string | null
+          vacantes: number | null
+          remuneracion: string | null
+          fecha_inicio: string | null
+          fecha_fin: string | null
+          experiencia: string | null
+          formacion: string | null
+          especializacion: string | null
+          conocimiento: string | null
+          competencias: string | null
+          link_convocatoria: string | null
+          activo: boolean | null
+          scraped_at: string | null
+          updated_at: string | null
+        }[]
+      }
       get_job_by_id: {
         Args: { job_id: string }
         Returns: {

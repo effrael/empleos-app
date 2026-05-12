@@ -8,6 +8,7 @@ Uso:
 
 import json
 import time
+import random
 from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeout
 
@@ -70,9 +71,9 @@ def descargar_word(detail_page, job_id: str) -> Path | None:
         with detail_page.expect_download(timeout=30000) as dl_info:
             btn.click()
 
-        time.sleep(1)
+        time.sleep(random.uniform(0.8, 1.5))
         dl_info.value.save_as(str(dest))
-        time.sleep(0.5)
+        time.sleep(random.uniform(0.3, 0.7))
         return dest
 
     except Exception as e:
@@ -88,10 +89,31 @@ def scrape_servir() -> list[dict]:
     all_jobs = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        browser = p.chromium.launch(
+            headless=True,
+            args=["--disable-blink-features=AutomationControlled"],
+        )
         context = browser.new_context(
             locale="es-PE",
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36"
+            timezone_id="America/Lima",
+            viewport={"width": 1366, "height": 768},
+            user_agent=(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                "AppleWebKit/537.36 (KHTML, like Gecko) "
+                "Chrome/124.0.6367.155 Safari/537.36"
+            ),
+            extra_http_headers={
+                "Accept-Language": "es-PE,es;q=0.9,en;q=0.8",
+                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+                "Sec-Fetch-Site": "same-origin",
+                "Sec-Fetch-Mode": "navigate",
+                "Sec-Fetch-Dest": "document",
+                "Upgrade-Insecure-Requests": "1",
+            },
+        )
+        # Ocultar navigator.webdriver
+        context.add_init_script(
+            "Object.defineProperty(navigator, 'webdriver', { get: () => undefined })"
         )
         page = context.new_page()
 
@@ -104,6 +126,14 @@ def scrape_servir() -> list[dict]:
         while True:
             print(f"\n[Página {page_num}] Parseando listado...")
             jobs = parse_jobs_on_page(page)
+
+            # Reintento si la página llegó vacía (render incompleto del portal)
+            if not jobs:
+                print(f"  [!] Página vacía — esperando y reintentando...")
+                time.sleep(random.uniform(2.5, 4.0))
+                esperar_libre(page)
+                jobs = parse_jobs_on_page(page)
+
             print(f"  → {len(jobs)} trabajos encontrados")
 
             for job in jobs:
@@ -148,7 +178,7 @@ def scrape_servir() -> list[dict]:
                         print(f"    [!] Botón Ver más no encontrado (idx={idx})")
 
                     detail_page.close()
-                    time.sleep(0.5)
+                    time.sleep(random.uniform(0.4, 1.0))
 
                 except PWTimeout:
                     print(f"    [!] Timeout: {job['puesto']}")
